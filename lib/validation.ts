@@ -20,6 +20,12 @@ export const APPLICATION_STATUS_OPTIONS = [
   "rejected",
 ] as const;
 
+export const TOUR_STATUS_OPTIONS = [
+  "scheduled",
+  "completed",
+  "cancelled",
+] as const;
+
 export const publicIdSchema = z
   .string()
   .trim()
@@ -41,6 +47,24 @@ export const passwordSchema = z
   .string()
   .min(6, "Нууц үг хамгийн багадаа 6 тэмдэгттэй байх ёстой.")
   .max(72, "Нууц үг 72-оос ихгүй тэмдэгттэй байх ёстой.");
+
+export const tokenSchema = z
+  .string()
+  .trim()
+  .regex(/^[a-f0-9]{64}$/, "Холбоосын код буруу эсвэл хүчингүй байна.");
+
+export const forgotPasswordSchema = z.object({
+  email: emailSchema,
+});
+
+export const resetPasswordSchema = z.object({
+  token: tokenSchema,
+  password: passwordSchema,
+});
+
+export const verifyEmailSchema = z.object({
+  token: tokenSchema,
+});
 
 export const loginSchema = z.object({
   email: emailSchema,
@@ -118,6 +142,12 @@ export const applicationStatusPatchSchema = z.object({
   }),
 });
 
+export const tourStatusPatchSchema = z.object({
+  status: z.enum(TOUR_STATUS_OPTIONS, {
+    message: "Буруу аяллын төлөв байна.",
+  }),
+});
+
 export const tourCreateSchema = z.object({
   parentName: z
     .string()
@@ -171,4 +201,26 @@ export function validationErrorResponse(error: z.ZodError): NextResponse {
     },
     { status: 400 }
   );
+}
+
+export function parsePagination(
+  searchParams: URLSearchParams,
+  defaultLimit = 20,
+  maxLimit = 100
+): { page: number; limit: number; offset: number } {
+  const rawPage = Number(searchParams.get("page"));
+  const rawLimit = Number(searchParams.get("limit"));
+
+  const page =
+    Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
+  const limit =
+    Number.isFinite(rawLimit) && rawLimit >= 1
+      ? Math.min(Math.floor(rawLimit), maxLimit)
+      : defaultLimit;
+
+  return {
+    page,
+    limit,
+    offset: (page - 1) * limit,
+  };
 }

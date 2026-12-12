@@ -10,6 +10,7 @@ interface User {
   email: string;
   phone: string;
   role: string;
+  emailVerified?: boolean;
 }
 
 interface Application {
@@ -45,7 +46,7 @@ const STATUS_BADGES: Record<string, { label: string; style: string }> = {
 
 export default function SignInPage() {
   const router = useRouter();
-  const [mode, setMode] = useState<"login" | "register">("login");
+  const [mode, setMode] = useState<"login" | "register" | "forgot">("login");
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -56,6 +57,8 @@ export default function SignInPage() {
   const [checkingSession, setCheckingSession] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [resendingVerify, setResendingVerify] = useState(false);
 
   async function getSessionData() {
     const res = await fetch("/api/auth/me");
@@ -102,6 +105,31 @@ export default function SignInPage() {
     e.preventDefault();
     setLoading(true);
     setError("");
+    setNotice("");
+
+    if (mode === "forgot") {
+      try {
+        const res = await fetch("/api/auth/forgot-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          setError(data.error || "Алдаа гарлаа.");
+        } else {
+          setNotice(
+            data.message ||
+              "Хэрэв энэ и-мэйл хаяг бүртгэлтэй бол нууц үг сэргээх холбоос илгээгдлээ."
+          );
+        }
+      } catch {
+        setError("Сервертэй холбогдож чадсангүй.");
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
 
     const endpoint =
       mode === "login" ? "/api/auth/login" : "/api/auth/register";
@@ -129,6 +157,29 @@ export default function SignInPage() {
       setError("Сервертэй холбогдож чадсангүй.");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleResendVerification() {
+    setResendingVerify(true);
+    setNotice("");
+    setError("");
+    try {
+      const res = await fetch("/api/auth/resend-verification", {
+        method: "POST",
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Баталгаажуулах и-мэйл илгээхэд алдаа гарлаа.");
+      } else {
+        setNotice(
+          data.message || "Баталгаажуулах холбоосыг таны и-мэйл рүү илгээлээ."
+        );
+      }
+    } catch {
+      setError("Сервертэй холбогдож чадсангүй.");
+    } finally {
+      setResendingVerify(false);
     }
   }
 
@@ -191,6 +242,34 @@ export default function SignInPage() {
             </div>
 
             <div className="p-6 sm:p-8">
+              {user.emailVerified === false && (
+                <div className="mb-6 flex flex-col justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center">
+                  <div className="text-xs text-amber-900">
+                    <span className="font-bold">И-мэйл баталгаажаагүй байна.</span>{" "}
+                    Өмнө илгээсэн өргөдлөө бүртгэлтэйгээ холбохын тулд и-мэйл хаягаа баталгаажуулна уу.
+                  </div>
+                  <button
+                    type="button"
+                    disabled={resendingVerify}
+                    onClick={handleResendVerification}
+                    className="shrink-0 rounded-xl bg-amber-600 px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-amber-700 disabled:opacity-60"
+                  >
+                    {resendingVerify ? "Илгээж байна..." : "Баталгаажуулах холбоос илгээх"}
+                  </button>
+                </div>
+              )}
+
+              {notice && (
+                <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-900">
+                  {notice}
+                </div>
+              )}
+              {error && (
+                <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800">
+                  {error}
+                </div>
+              )}
+
               <h2 className="text-lg font-bold text-stone-900">
                 Таны илгээсэн элсэлтийн өргөдлүүд ({applications.length})
               </h2>
@@ -294,7 +373,11 @@ export default function SignInPage() {
           {/* Right Form Column */}
           <div className="p-6 sm:p-8 md:col-span-7">
             <h1 className="text-xl font-bold tracking-tight text-stone-900 sm:text-2xl">
-              {mode === "login" ? "Нэвтрэх" : "Шинэ бүртгэл үүсгэх"}
+              {mode === "login"
+                ? "Нэвтрэх"
+                : mode === "register"
+                ? "Шинэ бүртгэл үүсгэх"
+                : "Нууц үг сэргээх"}
             </h1>
 
             {/* Mode Switcher */}
@@ -304,6 +387,7 @@ export default function SignInPage() {
                 onClick={() => {
                   setMode("login");
                   setError("");
+                  setNotice("");
                 }}
                 className={`rounded-lg py-2 text-xs font-bold transition-all ${
                   mode === "login"
@@ -318,6 +402,7 @@ export default function SignInPage() {
                 onClick={() => {
                   setMode("register");
                   setError("");
+                  setNotice("");
                 }}
                 className={`rounded-lg py-2 text-xs font-bold transition-all ${
                   mode === "register"
@@ -333,6 +418,11 @@ export default function SignInPage() {
               {error && (
                 <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800">
                   {error}
+                </div>
+              )}
+              {notice && (
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-900">
+                  {notice}
                 </div>
               )}
 
@@ -360,7 +450,7 @@ export default function SignInPage() {
                       required
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      placeholder="9911-xxxx"
+                      placeholder="99112233"
                       className="mt-1 w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
                     />
                   </div>
@@ -381,20 +471,37 @@ export default function SignInPage() {
                 />
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-stone-700">
-                  Нууц үг
-                </label>
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="mt-1 w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
-                />
-              </div>
+              {mode !== "forgot" && (
+                <div>
+                  <div className="flex items-center justify-between">
+                    <label className="block text-xs font-semibold text-stone-700">
+                      Нууц үг
+                    </label>
+                    {mode === "login" && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMode("forgot");
+                          setError("");
+                          setNotice("");
+                        }}
+                        className="text-xs font-semibold text-emerald-800 hover:underline"
+                      >
+                        Нууц үгээ мартсан уу?
+                      </button>
+                    )}
+                  </div>
+                  <input
+                    type="password"
+                    required
+                    minLength={6}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="mt-1 w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                  />
+                </div>
+              )}
 
               <button
                 type="submit"
@@ -405,8 +512,24 @@ export default function SignInPage() {
                   ? "Түр хүлээнэ үү..."
                   : mode === "login"
                   ? "Нэвтрэх"
-                  : "Бүртгэл үүсгэх"}
+                  : mode === "register"
+                  ? "Бүртгэл үүсгэх"
+                  : "Сэргээх холбоос илгээх"}
               </button>
+
+              {mode === "forgot" && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode("login");
+                    setError("");
+                    setNotice("");
+                  }}
+                  className="w-full text-center text-xs font-semibold text-stone-600 hover:text-stone-900"
+                >
+                  ← Нэвтрэх хэсэг рүү буцах
+                </button>
+              )}
             </form>
 
             <div className="mt-6 text-center text-xs text-stone-500">

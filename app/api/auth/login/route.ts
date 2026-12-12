@@ -36,14 +36,16 @@ export async function POST(request: Request) {
     const { email, password } = parsed.data;
 
     const res = await query<{
+      id: number;
       public_id: string;
       full_name: string;
       email: string;
       phone: string;
       password_hash: string;
       role: string;
+      email_verified_at: Date | null;
     }>(
-      `SELECT public_id, full_name, email, phone, password_hash, role
+      `SELECT id, public_id, full_name, email, phone, password_hash, role, email_verified_at
        FROM users WHERE email = $1 LIMIT 1`,
       [email]
     );
@@ -70,9 +72,10 @@ export async function POST(request: Request) {
       email: row.email,
       phone: row.phone,
       role: row.role === "staff" ? "staff" : "parent",
+      emailVerified: Boolean(row.email_verified_at),
     };
 
-    await setSessionCookie(user);
+    await setSessionCookie(user, row.id);
     return NextResponse.json({ user });
   } catch (err) {
     console.error("Login error:", err);

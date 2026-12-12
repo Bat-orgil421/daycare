@@ -13,18 +13,129 @@
 - **[Тодруулга / Дараа хэрэгтэй зүйлс]**
   - Хэрэв `4 / 5 / 7 = 16` хуваарилалтыг өөрчлөх (жишээ нь `3 / 5 / 8` эсвэл `3 / 6 / 7`) эсвэл лимит дүүрсэн үед хатуу хориглохын оронд автоматаар `waitlist` болгох бол **Багц 6 (`6.3`)** эхлэхээс өмнө мэдэгдэнэ үү.
   - **Багц 5 (`5.2`)** дээр Gmail App Password (`EMAIL_USER`, `EMAIL_PASS`) env тохиргоо хэрэгтэй болно.
-- **[Одоогийн байдал]** **Багц 4 (`4.1`–`4.4`) бүрэн дууслаа (`15 / 21 даалгавар`)**. `npx tsc --noEmit` болон `npm run lint` хоёулаа **0 алдаатай амжилттай** байна. Дараагийн алхам: **Багц 5 (`5.1`)** — Stateful Session (`sessions` / `token_version`).
+- **[Одоогийн байдал]** **Төслийн бүх 6 багц (`21 / 21 даалгавар`) бүрэн дууслаа.** `npx tsc --noEmit`, `npm run lint` болон `npm test` (`11 pass, 0 fail, 1 skipped`) амжилттай давсан. Локал орчинд `npm install; npm run build` ажиллуулж баталгаажуулна уу.
 
 ---
 
 ## 2. Одоогийн Төлөв (Current Status)
-- **Одоогийн үе шат:** **Багц 4 дууссан** -> **Багц 5 (Даалгавар 5.1)** эхлэхэд бэлэн.
-- **Дууссан даалгавар:** `15 / 21`
-- **Сүүлийн шалгалт:** `eslint` (Pass — 0 errors), `tsc` (Pass — 0 errors).
+- **Одоогийн үе шат:** **Бүх багц (1–6) бүрэн дууссан.**
+- **Дууссан даалгавар:** `21 / 21`
+- **Сүүлийн шалгалт:** `tsc` (Pass — 0 errors), `eslint` (Pass — 0 errors, 0 warnings), `npm test` (11 pass, 0 fail, 1 skipped).
 
 ---
 
 ## 3. Ажлын Түүх (Activity Log)
+
+### [2026-12-12] — UX, Тоон Нийцэл ба Dashboard Статистик Засвар (Coder)
+- **Хийсэн зүйл:**
+  - [app/page.tsx](app/page.tsx) ба [app/about/page.tsx](app/about/page.tsx) дээрх хуучин `12 хүүхэд` / `1 : 6` текстийг `PRD.md`-ийн бодит багтаамжийн лимиттэй (`Нийт 16 хүүхэд`, `4–7 / анги`, `1 : 7`) нийцүүлэн шинэчлэв.
+  - [app/register/page.tsx](app/register/page.tsx), [app/sign-in/page.tsx](app/sign-in/page.tsx), [components/public/BookTourModal.tsx](components/public/BookTourModal.tsx) дээрх утасны дугаарын placeholder-ийг `9911-xxxx`-ээс `99112233` болгов (`^[0-9]{8}$` validation-тай тааруулав).
+  - [app/api/applications/route.ts](app/api/applications/route.ts) (`GET`) дээр шүүлтүүр/хуудаслалтаас үл хамаарах бодит `stats: { total, pending, approved }` буцаадаг болгож, [app/staff/dashboard/page.tsx](app/staff/dashboard/page.tsx) дээр статистик картуудыг `appStats`-аар харуулж давхар client-side `filteredApps`-ийг арилгав.
+  - [next.config.ts](next.config.ts)-ээс `experimental.agentFeedback`, [package.json](package.json)-аас ашиглагдахгүй `@tailwindcss/turbopack`-ийг цэвэрлэв.
+- **Шалгалтын үр дүн:**
+  - `npx tsc --noEmit`: **Амжилттай (0 алдаа)**.
+  - `npm run lint`: **Амжилттай (0 алдаа, 0 анхааруулга)**.
+  - `npm test`: **11 амжилттай, 0 алдаатай, 1 алгассан** (`TEST_BASE_URL` тохируулагдаагүй тул live HTTP check алгасагдсан).
+- **Хэрэглэгчид мэдэгдэх зүйл:**
+  - Локал орчиндоо `npm install; npm run build` ажиллуулж баталгаажуулаад `git commit` хийнэ үү.
+
+### [2026-12-12] — Төслийн Тохирц ба Зөв Байдлын Нэмэлт Шалгалт (QA Engineer)
+Код ажиллаж байгаа эсэхээс гадна `PRD.md`, бизнесийн логик, UX болон архитектурын хувьд **зөв, тохиромжтой эсэхийг** давхар шалгахад дараах анхаарах зүйлс илэрлээ:
+1. **[Зөрүү — Нийтийн хуудасны тоо ба `PRD.md`]** [app/page.tsx](app/page.tsx#L8) дээр `"Ангид дээд тал нь 12 хүүхэд"`, [app/page.tsx](app/page.tsx#L36) дээр `"Багш : Хүүхэд = 1 : 6"`, [app/about/page.tsx](app/about/page.tsx#L90) дээр `"12 хүүхэдтэй бүлэгт"` гэж бичсэн хэвээр байна. Гэтэл бодит багтаамжийн лимит ([lib/capacity.ts](lib/capacity.ts)) нь **Нийт 16** (Бага: **4**, Дунд: **5**, Том: **7**) тул нийтийн танилцуулга текстийг шинэчилж нийцүүлэх шаардлагатай.
+2. **[UX Зөрүү — Утасны дугаарын placeholder]** [lib/validation.ts](lib/validation.ts#L38) нь зөвхөн `^[0-9]{8}$` (зураасгүй 8 оронтой тоо) хүлээн авдаг боловч [app/register/page.tsx](app/register/page.tsx#L226), [app/sign-in/page.tsx](app/sign-in/page.tsx#L453), [components/public/BookTourModal.tsx](components/public/BookTourModal.tsx#L139) дээр `placeholder="9911-xxxx"` гэж зураастай жишээ харуулж байна (`99112233` болгох эсвэл утасны оролтоос `-` тэмдэгтийг цэвэрлэх нь тохиромжтой).
+3. **[Логик Зөрүү — Багшийн самбарын статистик карт ба Pagination]** [app/staff/dashboard/page.tsx](app/staff/dashboard/page.tsx#L470-L471) дээр `pendingCount` ба `approvedCount` нь зөвхөн **тухайн хуудасны 10 өргөдлөөс** тоологдож байгаа тул `Батлагдсан` карт болон `capacity.totalApproved`-ийн тоо зөрөх боломжтой (статистик тоог API-аас нэгтгэн авах, мөн давхар client-side `filteredApps`-ийг цэвэрлэх нь зүйтэй).
+4. **[Цэвэрлэгээ — Config & Dependency]** [next.config.ts](next.config.ts#L5-L7) дээрх `experimental.agentFeedback` болон [package.json](package.json#L28) дахь `@tailwindcss/turbopack` нь стандарт `@tailwindcss/postcss` тохиргоотой үед илүүц үлдсэн байна.
+
+### [2026-12-12] — Даалгавар 4.3–6.4 Бүрэн QA Хяналт ба Баталгаажуулалт (QA Engineer)
+- **Автомат шалгалт:**
+  - `npx tsc --noEmit`: **Амжилттай (0 алдаа)**.
+  - `npm run lint`: **Амжилттай (0 алдаа, 0 анхааруулга)**.
+  - `npm test`: **11 амжилттай, 0 алдаатай, 1 алгассан** (`TEST_BASE_URL` тохируулагдаагүй тул live HTTP check алгасагдсан).
+  - `npm run build`: `next build` (Turbopack) нь `app/globals.css` дээр `@tailwindcss/postcss` `node_modules`-д суугаагүй болон sandbox process spawn хязгаарлалтаас шалтгаалан `TurbopackInternalError` өгөв.
+- **Кодын, Аюулгүй байдлын ба Загварчлалын шалгалт:**
+  - **SQL Migrations (`001`–`005`):** Бүх 5 SQL файл `BOM=False` (цэвэр UTF-8), `deleted_at IS NULL` шүүлт, `CHECK` constraint, `DATE` төрөл болон индексүүд бүрэн зөв.
+  - **Auth, Session & IDOR (`4.4`, `5.1`, `5.2`):** `lib/db.ts` SSL орчны тохиргоо зөв; `lib/auth.ts` `sessions` хүснэгттэй (`jti`, `revoked_at`, `expires_at`) холбогдсон; `register/route.ts` дээрх и-мэйл баталгаажуулалтгүй `applications` холбодог IDOR эрсдэл бүрэн хаагдаж зөвхөн `verify-email` дээр шилжсэн; `reset-password` нь бүх хуучин session-ийг хүчингүй болгож байна; `lib/mailer.ts` хуучин жишээ кодоос цэвэрлэгдэж `escapeHtml()` ашигласан байна.
+  - **API Guard & Capacity (`6.1`–`6.3`):** Бүх staff endpoint `requireStaff()`, `resend-verification` нь `requireUser()` хамгаалалттай, `RETURNING *` эсвэл дараалсан `id` гадаад API-д алдаагүй; `PATCH /api/applications/[id]` нь `pg_advisory_xact_lock(77001)` + `FOR UPDATE` transaction-аар нийт (`16`) болон ангийн (`4 / 5 / 7`) лимитийг race condition-гүй шалгаж байна.
+  - **Tailwind CSS:** `app/**` болон `components/**` дотор `style=` эсвэл `<style>` байхгүй — бүрэн Tailwind CSS.
+- **Хэрэглэгчид мэдэгдэх зүйлс:**
+  - Локал терминал дээрээ `npm install` (интернеттэй орчинд `@tailwindcss/postcss`-ийг суулгах) ажиллуулсны дараа `npm run build` болон `npm test` ажиллуулж production build-ийг баталгаажуулна уу.
+  - Хэрэв `004_sessions.sql`, `005_email_verify_password_reset.sql` аль хэдийн баазад орсон бол `.env` дээр `EMAIL_USER`, `EMAIL_PASS`, `APP_URL` тохируулж и-мэйл урсгалыг шалгана уу.
+
+### [2026-12-12] — Даалгавар 6.4: Стандарт Tailwind v4 Build, Автомат Тест ба `README.md` (Coder)
+- **Хийсэн зүйл:**
+  - `build-css.js`-ийг устгаж, [postcss.config.mjs](postcss.config.mjs) (`@tailwindcss/postcss`) болон стандарт [app/globals.css](app/globals.css) (`@import "tailwindcss";`) тохиргоог үүсгэв.
+  - [package.json](package.json) дээр `"dev": "next dev"`, `"build": "next build"`, `"test": "tsx --test tests/*.test.ts"` болон `@tailwindcss/postcss` devDependency нэмэв.
+  - [tests/setup-env.ts](tests/setup-env.ts), [tests/auth.test.ts](tests/auth.test.ts), [tests/rate-limit.test.ts](tests/rate-limit.test.ts), [tests/capacity-crud.test.ts](tests/capacity-crud.test.ts) автомат тестүүдийг бичив (`Auth` token/validation, `Rate-limit` IP/429, `Capacity` 4/5/7=16, `parseJsonBody` 400 болон optional `TEST_BASE_URL` live check).
+  - [README.md](README.md)-ийг "Бяцхан Үүр" цэцэрлэгийн бүрэн зааварчилгаагаар шинэчлэв.
+- **Шалгалтын үр дүн:**
+  - `npx tsc --noEmit`: **Амжилттай (0 алдаа)**.
+  - `npm run lint`: **Амжилттай (0 алдаа, 0 анхааруулга)**.
+  - `npm test`: **11 амжилттай, 0 алдаатай, 1 алгассан** (`TEST_BASE_URL` тохируулагдаагүй тул live HTTP check алгасагдсан).
+- **Хэрэглэгчид мэдэгдэх зүйл:**
+  - Sandbox орчинд интернет хаалттай тул `@tailwindcss/postcss`-ийг суулгахын тулд локал терминал дээрээ `npm install` ажиллуулаад `npm run build` болон `npm test` шалгана уу. Дараа нь `git commit` хийнэ үү.
+
+### [2026-12-12] — Даалгавар 6.3: Анги ба Нийт Багтаамжийн Хязгаар (16 / 4-5-7) ба Дүүргэлтийн UI (Coder)
+- **Хийсэн зүйл:**
+  - [lib/capacity.ts](lib/capacity.ts) үүсгэж `TOTAL_CAPACITY = 16`, `CLASSROOM_CAPACITY` (`Бяцхан Дэгдээхэй`: 4, `Сониуч Баавгай`: 5, `Ухаалаг Шар Шувуу`: 7), `getClassroomLimit()`, `getCapacitySummary()` бичив.
+  - [app/api/applications/[id]/route.ts](app/api/applications/%5Bid%5D/route.ts) (`PATCH`) дээр `status === "approved"` үед PostgreSQL transaction + `pg_advisory_xact_lock(77001)` + `FOR UPDATE` ашиглан race condition-гүйгээр нийт (16) болон ангийн лимит (4/5/7) шалгаж, хэтэрсэн үед `409 Conflict` буцаадаг болгов.
+  - [app/api/applications/route.ts](app/api/applications/route.ts) (`GET`) болон [app/api/applications/[id]/route.ts](app/api/applications/%5Bid%5D/route.ts) хариултад `capacity` summary нэмэв.
+  - [app/staff/dashboard/page.tsx](app/staff/dashboard/page.tsx) дээр нийт болон 3 ангийн дүүргэлтийн явцыг харуулах Tailwind CSS progress bar хэсгийг нэмэв.
+- **Шалгалтын үр дүн:**
+  - `npx tsc --noEmit`: **Амжилттай (0 алдаа)**.
+  - `npm run lint`: **Амжилттай (0 алдаа, 0 анхааруулга)**.
+- **Хэрэглэгчид мэдэгдэх зүйл:**
+  - Сүүлийн алхам **6.4** (Стандарт Tailwind v4 build руу шилжих, автомат тест, `README.md`) эхлэхэд бэлэн.
+
+### [2026-12-12] — Даалгавар 6.2: Багшийн Самбар Сайжруулалт ба `PATCH/DELETE /api/tours/[id]` (Coder)
+- **Хийсэн зүйл:**
+  - [lib/validation.ts](lib/validation.ts) дээр `TOUR_STATUS_OPTIONS` болон `tourStatusPatchSchema` нэмэв.
+  - [app/api/tours/[id]/route.ts](app/api/tours/[id]/route.ts) үүсгэж `requireStaff()`, `publicIdSchema`, `reviewed_by`, `deleted_at` soft delete бүхий `PATCH` болон `DELETE` endpoint нэмэв.
+  - [app/staff/dashboard/page.tsx](app/staff/dashboard/page.tsx) дээр `app.notes` харуулах хэсэг, устгах баталгаажуулах modal цонх, амжилт/алдааны toast мэдэгдэл болон Аялал захиалгын төлөв шинэчлэх/устгах товчнуудыг нэмэв (Tailwind CSS).
+- **Шалгалтын үр дүн:**
+  - `npx tsc --noEmit`: **Амжилттай (0 алдаа)**.
+  - `npm run lint`: **Амжилттай (0 алдаа, 0 анхааруулга)**.
+- **Хэрэглэгчид мэдэгдэх зүйл:**
+  - Дараагийн алхам **6.3** (Нийт 16, Бага: 4 / Дунд: 5 / Том: 7 ангийн лимит ба дүүргэлтийн явц UI) эхлэхэд бэлэн.
+
+### [2026-12-12] — Даалгавар 6.1: Pagination болон Tours Хайлт/Шүүлтүүр (Coder)
+- **Хийсэн зүйл:**
+  - [lib/validation.ts](lib/validation.ts) дээр `parsePagination()` helper нэмэв (`page >= 1`, `1 <= limit <= 100`).
+  - [app/api/applications/route.ts](app/api/applications/route.ts) (`GET`) дээр `page`, `limit`, `status`, `search` (`ILIKE`) болон `pagination: { page, limit, total, totalPages }` нэмэв.
+  - [app/api/tours/route.ts](app/api/tours/route.ts) (`GET`) дээр `page`, `limit`, `status`, `date`, `search` (`parent_name`/`phone` `ILIKE`) болон `pagination` нэмэв.
+  - [app/staff/dashboard/page.tsx](app/staff/dashboard/page.tsx) дээр хоёр таб дээр сервер талын pagination (`Өмнөх`/`Дараах`) болон Аялал захиалгын таб дээр хайлт/төлөв шүүлтүүр нэмэв (Tailwind CSS).
+- **Шалгалтын үр дүн:**
+  - `npx tsc --noEmit`: **Амжилттай (0 алдаа)**.
+  - `npm run lint`: **Амжилттай (0 алдаа, 0 анхааруулга)**.
+- **Хэрэглэгчид мэдэгдэх зүйл:**
+  - Дараагийн алхам **6.2** (`app.notes`, устгах баталгаажуулалт, toast, `PATCH/DELETE /api/tours/[id]`) эхлэхэд бэлэн.
+
+### [2026-12-12] — Даалгавар 5.2: Нууц үг Сэргээх ба И-мэйл Баталгаажуулалт (`lib/mailer.ts`) (Coder)
+- **Хийсэн зүйл:**
+  - [migrations/005_email_verify_password_reset.sql](migrations/005_email_verify_password_reset.sql) үүсгэж `users.email_verified_at`, `email_verification_tokens`, `password_reset_tokens` хүснэгт болон индексүүдийг нэмэв.
+  - [lib/mailer.ts](lib/mailer.ts)-ээс хуучин жишээ код болон хатуу бичигдсэн утгуудыг цэвэрлэж, "Бяцхан Үүр Цэцэрлэг"-т зориулсан `createTransporter()`, `getAppBaseUrl()`, `sendVerificationEmail()`, `sendPasswordResetEmail()` функцүүд болгон шинэчлэв. [.env.example](.env.example)-д `APP_URL` нэмэв.
+  - [lib/tokens.ts](lib/tokens.ts) (SHA-256 token hash, `issueEmailVerificationToken`, `issuePasswordResetToken`) болон [lib/validation.ts](lib/validation.ts) (`tokenSchema`, `forgotPasswordSchema`, `resetPasswordSchema`, `verifyEmailSchema`) нэмэв.
+  - [app/api/auth/verify-email/route.ts](app/api/auth/verify-email/route.ts), [app/api/auth/resend-verification/route.ts](app/api/auth/resend-verification/route.ts), [app/api/auth/forgot-password/route.ts](app/api/auth/forgot-password/route.ts), [app/api/auth/reset-password/route.ts](app/api/auth/reset-password/route.ts) API-уудыг бичив (rate limit + Zod + session revocation).
+  - [app/api/auth/register/route.ts](app/api/auth/register/route.ts) дээрээс и-мэйл баталгаажуулалтгүйгээр `applications` холбодог IDOR эрсдэлийг хааж, зөвхөн `verify-email` амжилттай болсны дараа холбодог болгов. [lib/auth.ts](lib/auth.ts), [app/api/auth/login/route.ts](app/api/auth/login/route.ts), [app/api/applications/route.ts](app/api/applications/route.ts)-д `emailVerified` болон баталгаажуулах и-мэйл илгээлт нэмэв.
+  - [app/sign-in/page.tsx](app/sign-in/page.tsx) (нууц үг мартсан горим ба и-мэйл баталгаажуулах анхааруулга), [app/verify-email/page.tsx](app/verify-email/page.tsx), [app/reset-password/page.tsx](app/reset-password/page.tsx) UI хуудсуудыг бүрэн Tailwind CSS-ээр бичив.
+- **Шалгалтын үр дүн:**
+  - `npx tsc --noEmit`: **Амжилттай (0 алдаа)**.
+  - `npm run lint`: **Амжилттай (0 алдаа, 0 анхааруулга)**.
+- **Хэрэглэгчид мэдэгдэх зүйл:**
+  - Шинэ migration-ийг баазад суулгахын тулд `npm run migrate` ажиллуулна уу.
+  - И-мэйл илгээлтийг бодитоор туршихын тулд `.env` файлдаа `EMAIL_USER`, `EMAIL_PASS` (Gmail App Password), `APP_URL` утгуудыг тохируулна уу.
+  - **Багц 5 бүрэн дууслаа.** Шалгаад `git commit` хийнэ үү. Дараагийн алхам: **Багц 6 (`6.1`)**.
+
+### [2026-12-12] — Даалгавар 5.1: Stateful Session (`sessions` хүснэгт ба Token Хүчингүй Болгох) (Coder)
+- **Хийсэн зүйл:**
+  - [migrations/004_sessions.sql](migrations/004_sessions.sql) үүсгэж `sessions` хүснэгт (`jti`, `user_id`, `expires_at`, `revoked_at`, `created_at`) болон индексүүдийг нэмэв.
+  - [lib/auth.ts](lib/auth.ts) дээр `signSessionToken()` / `verifySessionToken()`-д `jti` нэмж, `setSessionCookie()` нь PostgreSQL-д session бүртгэдэг, `getCurrentUser()` нь `sessions` хүснэгтээс `revoked_at IS NULL AND expires_at > NOW()` эсэхийг болон хэрэглэгчийн одоогийн `role`-ийг шалгадаг болгов. Мөн `revokeCurrentSession()`, `revokeAllUserSessions()`, `revokeAllUserSessionsByPublicId()` helper-үүдийг нэмэв.
+  - [app/api/auth/logout/route.ts](app/api/auth/logout/route.ts)-д `revokeCurrentSession()` холбож Logout үед DB session-ийг хүчингүй болгодог болгов.
+  - [app/api/auth/login/route.ts](app/api/auth/login/route.ts), [app/api/auth/register/route.ts](app/api/auth/register/route.ts), [app/api/applications/route.ts](app/api/applications/route.ts) дээр `setSessionCookie(user, internalUserId)` ашиглан session үүсгэдэг болгов.
+- **Шалгалтын үр дүн:**
+  - `npx tsc --noEmit`: **Амжилттай (0 алдаа)**.
+  - `npm run lint`: **Амжилттай (0 алдаа, 0 анхааруулга)**.
+- **Хэрэглэгчид мэдэгдэх зүйл:**
+  - Шинэ `sessions` хүснэгтийг баазад үүсгэхийн тулд `npm run migrate` ажиллуулна уу. Мөн хуучин (`jti`-гүй) cookie-тэй хэрэглэгчид дахин нэвтрэх шаардлагатай болно. Дараагийн алхам: **5.2** (Нууц үг сэргээх болон и-мэйл баталгаажуулалт).
 
 ### [2026-12-12] — Загварчлалын Заавар Нэмэлт (Architect)
 - **Хийсэн зүйл:**

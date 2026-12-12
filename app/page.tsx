@@ -5,7 +5,7 @@ import { InteractiveRhythm } from '@/components/public/InteractiveRhythm';
 const HIGHLIGHTS = [
   { label: 'Хүлээн авах нас', value: '1.5 – 5 нас', color: 'text-emerald-800' },
   { label: 'Ажиллах цаг', value: 'Да–Ба, 08:00–18:00', color: 'text-amber-800' },
-  { label: 'Бага бүлэг', value: 'Ангид дээд тал нь 12 хүүхэд', color: 'text-teal-800' },
+  { label: 'Бага бүлэг', value: 'Нийт 16 хүүхэд (4–7 / анги)', color: 'text-teal-800' },
   { label: 'Элсэлтийн жил', value: '2026–2027 Нээлттэй', color: 'text-rose-700' },
 ];
 
@@ -33,7 +33,7 @@ const CLASSROOMS = [
   {
     name: 'Ухаалаг Шар Шувуу',
     age: '3.5 – 5 нас',
-    ratio: 'Багш : Хүүхэд = 1 : 6',
+    ratio: 'Багш : Хүүхэд = 1 : 7',
     badgeColor: 'bg-sky-100 text-sky-900',
     borderColor: 'border-sky-200/80',
     bgGlow: 'from-sky-50/80 to-white',

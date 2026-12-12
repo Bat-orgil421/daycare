@@ -3,6 +3,8 @@ import bcrypt from "bcryptjs";
 import { nanoid } from "nanoid";
 import { query } from "@/lib/db";
 import { setSessionCookie, type SessionUser } from "@/lib/auth";
+import { getAppBaseUrl, sendVerificationEmail } from "@/lib/mailer";
+import { issueEmailVerificationToken } from "@/lib/tokens";
 import {
   checkRateLimit,
   getClientIp,
@@ -70,16 +72,22 @@ export async function POST(request: Request) {
       email: row.email,
       phone: row.phone,
       role: "parent",
+      emailVerified: false,
     };
 
-    // Link any previously submitted applications with the same email
-    await query(
-      `UPDATE applications SET user_id = $1 WHERE LOWER(email) = $2 AND user_id IS NULL AND deleted_at IS NULL`,
-      [row.id, email]
-    );
+    const verifyToken = await issueEmailVerificationToken(row.id);
+    const verifyUrl = `${getAppBaseUrl()}/verify-email?token=${verifyToken}`;
+    const mailResult = await sendVerificationEmail({
+      to: row.email,
+      fullName: row.full_name,
+      verifyUrl,
+    });
 
-    await setSessionCookie(user);
-    return NextResponse.json({ user }, { status: 201 });
+    await setSessionCookie(user, row.id);
+    return NextResponse.json(
+      { user, verificationEmailSent: mailResult.success },
+      { status: 201 }
+    );
   } catch (err) {
     console.error("Register error:", err);
     return NextResponse.json(

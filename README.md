@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Бяцхан Үүр — Гэр Бүлийн Цэцэрлэг (Little Nest Childcare)
 
-## Getting Started
+**Бяцхан Үүр** цэцэрлэгийн элсэлтийн бүртгэл, танилцах аяллын цаг захиалга, эцэг эхийн портал болон багш, удирдлагын самбарын вэб аппликейшн.
 
-First, run the development server:
+## Технологийн стек
+
+- **Framework:** Next.js 16 (`App Router`), React 19, TypeScript (`strict: true`)
+- **Styling:** Tailwind CSS v4 (`@tailwindcss/postcss`)
+- **Database:** PostgreSQL (`pg`) + албан ёсны SQL migration (`migrations/*.sql`)
+- **Auth & Security:** HMAC-SHA256 + DB `sessions` (`jti`), `bcryptjs`, `zod` validation, PostgreSQL-backed Rate Limiter, CSRF `Origin`/`Referer` шалгалт, `CSP` / `HSTS`
+- **Email:** `nodemailer` (Gmail App Password — и-мэйл баталгаажуулалт болон нууц үг сэргээх)
+
+## Гол боломжууд
+
+1. **Нийтийн вэбсайт:** Нүүр хуудас, Бидний тухай, Өдрийн дэглэм, Түгээмэл асуулт, Танилцах аяллын цаг захиалга, Элсэлтийн өргөдөл.
+2. **Эцэг эхийн портал (`/sign-in`, `/verify-email`, `/reset-password`):** Бүртгүүлэх, нэвтрэх, и-мэйл баталгаажуулах, нууц үг сэргээх, өргөдлийн төлөв хянах.
+3. **Багшийн самбар (`/staff/dashboard`):**
+   - Өргөдөл болон аяллын захиалгын сервер талын хуудаслалт (`page`, `limit`), хайлт, төлөв шүүлтүүр.
+   - Нийт (**16 хүүхэд**) болон анги бүрийн (**Бяцхан Дэгдээхэй: 4**, **Сониуч Баавгай: 5**, **Ухаалаг Шар Шувуу: 7**) багтаамжийн хязгаарлалт ба дүүргэлтийн явц.
+   - Устгах баталгаажуулах цонх, toast мэдэгдэл, soft delete (`deleted_at`).
+
+## Локал орчинд ажиллуулах
+
+### 1. Орчны хувьсагч тохируулах
+`.env.example` файлыг `.env` болгон хуулж утгуудыг бөглөнө үү:
+- `DATABASE_URL` — PostgreSQL холболтын хаяг
+- `AUTH_SECRET` — 32-оос дээш тэмдэгттэй нууц түлхүүр
+- `EMAIL_USER`, `EMAIL_PASS`, `APP_URL` — И-мэйл баталгаажуулалт ба нууц үг сэргээхэд ашиглана
+- `SEED_STAFF_EMAIL`, `SEED_STAFF_PASSWORD`, `SEED_STAFF_NAME`, `SEED_STAFF_PHONE` — Анхны багш үүсгэхэд ашиглана
+
+### 2. Сангууд суулгах ба өгөгдлийн сан бэлтгэх
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run migrate
+npm run seed:staff
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 3. Хөгжүүлэлт, шалгалт ба build
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run dev          # Хөгжүүлэлтийн сервер (http://localhost:3000)
+npx tsc --noEmit     # TypeScript төрөл шалгалт
+npm run lint         # ESLint шалгалт
+npm test             # Автомат тестүүд (Auth, Rate-limit, Capacity/Validation)
+npm run build        # Production build
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+> **Тэмдэглэл:** Live HTTP CRUD/Auth шалгалтыг нэмж ажиллуулах бол локал сервер асаалттай үед `TEST_BASE_URL=http://localhost:3000 npm test` гэж ажиллуулна уу.
