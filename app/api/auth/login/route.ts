@@ -2,29 +2,48 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { query } from "@/lib/db";
 import { setSessionCookie, type SessionUser } from "@/lib/auth";
+import {
+  checkRateLimit,
+  getClientIp,
+  rateLimitResponse,
+} from "@/lib/rate-limit";
+import {
+  loginSchema,
+  parseJsonBody,
+  validationErrorResponse,
+} from "@/lib/validation";
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
-    const email = String(body.email || "").trim().toLowerCase();
-    const password = String(body.password || "");
-
-    if (!email || !password) {
-      return NextResponse.json(
-        { error: "И-мэйл болон нууц үгээ оруулна уу." },
-        { status: 400 }
-      );
+    const ip = getClientIp(request);
+    const rl = await checkRateLimit({
+      key: `login:${ip}`,
+      limit: 10,
+      windowMs: 60_000,
+    });
+    if (!rl.allowed) {
+      return rateLimitResponse(rl.retryAfterSec);
     }
 
+    const parsedJson = await parseJsonBody(request);
+    if (parsedJson.error) return parsedJson.error;
+
+    const parsed = loginSchema.safeParse(parsedJson.data);
+    if (!parsed.success) {
+      return validationErrorResponse(parsed.error);
+    }
+
+    const { email, password } = parsed.data;
+
     const res = await query<{
-      id: number;
+      public_id: string;
       full_name: string;
       email: string;
       phone: string;
       password_hash: string;
       role: string;
     }>(
-      `SELECT id, full_name, email, phone, password_hash, role
+      `SELECT public_id, full_name, email, phone, password_hash, role
        FROM users WHERE email = $1 LIMIT 1`,
       [email]
     );
@@ -46,7 +65,7 @@ export async function POST(request: Request) {
     }
 
     const user: SessionUser = {
-      id: row.id,
+      id: row.public_id,
       fullName: row.full_name,
       email: row.email,
       phone: row.phone,

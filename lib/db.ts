@@ -1,8 +1,7 @@
-import { Pool, type QueryResult, type QueryResultRow } from "pg";
+import { Pool, type PoolConfig, type QueryResult, type QueryResultRow } from "pg";
 
 const globalForPg = globalThis as unknown as {
   pgPool?: Pool;
-  schemaInitialized?: Promise<void>;
 };
 
 function getConnectionString(): string {
@@ -15,13 +14,45 @@ function getConnectionString(): string {
   return url;
 }
 
+function getSslConfig(connectionString: string): PoolConfig["ssl"] {
+  const sslMode = process.env.DATABASE_SSL?.trim().toLowerCase();
+  const caCert = process.env.DATABASE_CA_CERT?.trim().replace(/\\n/g, "\n");
+
+  if (sslMode === "disable" || sslMode === "false") {
+    return false;
+  }
+
+  if (caCert) {
+    return { rejectUnauthorized: true, ca: caCert };
+  }
+
+  if (sslMode === "verify-full") {
+    return { rejectUnauthorized: true };
+  }
+
+  if (sslMode === "require") {
+    return { rejectUnauthorized: false };
+  }
+
+  const isLocalHost =
+    connectionString.includes("localhost") ||
+    connectionString.includes("127.0.0.1");
+  if (isLocalHost) {
+    return false;
+  }
+
+  return process.env.NODE_ENV === "production"
+    ? { rejectUnauthorized: true }
+    : { rejectUnauthorized: false };
+}
+
+const connectionString = getConnectionString();
+
 export const pool =
   globalForPg.pgPool ??
   new Pool({
-    connectionString: getConnectionString(),
-    ssl: {
-      rejectUnauthorized: false,
-    },
+    connectionString,
+    ssl: getSslConfig(connectionString),
     max: 10,
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 10000,
@@ -31,62 +62,9 @@ if (process.env.NODE_ENV !== "production") {
   globalForPg.pgPool = pool;
 }
 
-async function initSchema(): Promise<void> {
-  await pool.query(`
-    CREATE TABLE IF NOT EXISTS users (
-      id SERIAL PRIMARY KEY,
-      full_name TEXT NOT NULL,
-      email TEXT UNIQUE NOT NULL,
-      phone TEXT NOT NULL DEFAULT '',
-      password_hash TEXT NOT NULL,
-      role TEXT NOT NULL DEFAULT 'parent',
-      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    );
-
-    CREATE TABLE IF NOT EXISTS applications (
-      id SERIAL PRIMARY KEY,
-      user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
-      parent_name TEXT NOT NULL,
-      email TEXT NOT NULL,
-      phone TEXT NOT NULL,
-      child_name TEXT NOT NULL,
-      child_age TEXT NOT NULL,
-      classroom TEXT NOT NULL DEFAULT 'Сониуч Баавгай (2.5–3.5 нас)',
-      schedule_type TEXT NOT NULL DEFAULT 'Бүтэн өдөр (08:00–18:00)',
-      allergies TEXT NOT NULL DEFAULT '',
-      authorized_pickup TEXT NOT NULL DEFAULT '',
-      notes TEXT NOT NULL DEFAULT '',
-      status TEXT NOT NULL DEFAULT 'pending',
-      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    );
-
-    CREATE TABLE IF NOT EXISTS tour_requests (
-      id SERIAL PRIMARY KEY,
-      parent_name TEXT NOT NULL,
-      phone TEXT NOT NULL,
-      preferred_date TEXT NOT NULL,
-      child_age TEXT NOT NULL,
-      status TEXT NOT NULL DEFAULT 'scheduled',
-      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    );
-  `);
-}
-
-export async function ensureSchema(): Promise<void> {
-  if (!globalForPg.schemaInitialized) {
-    globalForPg.schemaInitialized = initSchema().catch((err) => {
-      globalForPg.schemaInitialized = undefined;
-      throw err;
-    });
-  }
-  await globalForPg.schemaInitialized;
-}
-
 export async function query<T extends QueryResultRow = QueryResultRow>(
   text: string,
   params?: unknown[]
 ): Promise<QueryResult<T>> {
-  await ensureSchema();
   return pool.query<T>(text, params);
 }

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 interface User {
-  id: number;
+  id: string;
   fullName: string;
   email: string;
   phone: string;
@@ -13,7 +13,7 @@ interface User {
 }
 
 interface Application {
-  id: number;
+  id: string;
   child_name: string;
   child_age: string;
   classroom: string;

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 interface Application {
-  id: number;
+  id: string;
   parent_name: string;
   email: string;
   phone: string;
@@ -21,7 +21,7 @@ interface Application {
 }
 
 interface TourRequest {
-  id: number;
+  id: string;
   parent_name: string;
   phone: string;
   preferred_date: string;
@@ -57,7 +57,7 @@ export default function StaffDashboardPage() {
   const [filterStatus, setFilterStatus] = useState("all");
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
-  const [updatingId, setUpdatingId] = useState<number | null>(null);
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
 
   async function fetchStaffData() {
     const [appRes, tourRes] = await Promise.all([
@@ -125,7 +125,7 @@ export default function StaffDashboardPage() {
     };
   }, [router]);
 
-  async function updateStatus(id: number, status: string) {
+  async function updateStatus(id: string, status: string) {
     setUpdatingId(id);
     try {
       const res = await fetch(`/api/applications/${id}`, {
@@ -147,7 +147,7 @@ export default function StaffDashboardPage() {
     }
   }
 
-  async function deleteApplication(id: number) {
+  async function deleteApplication(id: string) {
     setUpdatingId(id);
     try {
       const res = await fetch(`/api/applications/${id}`, {

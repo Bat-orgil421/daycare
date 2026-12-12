@@ -19,14 +19,14 @@
 - [x] **2.5** `proxy.ts` дээр `CSP`, `HSTS` header болон mutating API-д CSRF `Origin` шалгалт нэмэх
 
 ## Багц 3: Rate Limiting, Input Validation ба DoS Хамгаалалт
-- [ ] **3.1** Vercel Serverless орчинд нийцсэн `lib/rate-limit.ts` (PostgreSQL-backed distributed rate limiter) үүсгэж `/api/auth/login`, `/api/auth/register`, `/api/applications`, `/api/tours` дээр холбох
-- [ ] **3.2** `zod` суулгаж `lib/validation.ts` бичих: safe JSON parser (`400`), email, зөвхөн Монгол 8 оронтой утас (`^[0-9]{8}$`), maxLength, password (`6..72`) шалгалт бүх API-д нэмэх
+- [x] **3.1** Vercel Serverless орчинд нийцсэн `lib/rate-limit.ts` (PostgreSQL-backed distributed rate limiter) үүсгэж `/api/auth/login`, `/api/auth/register`, `/api/applications`, `/api/tours` дээр холбох
+- [x] **3.2** `zod` суулгаж `lib/validation.ts` бичих: safe JSON parser (`400`), email, зөвхөн Монгол 8 оронтой утас (`^[0-9]{8}$`), maxLength, password (`6..72`) шалгалт бүх API-д нэмэх
 
 ## Багц 4: Өгөгдлийн сангийн шинэчлэл, Migration ба `nanoid`
-- [ ] **4.1** Албан ёсны SQL migration систем (`migrations/` + runner) тохируулж runtime `ensureSchema()`-г устгах
-- [ ] **4.2** `nanoid` суулгаж `users`, `applications`, `tour_requests` дээр `public_id` нэмэн API, Cookie, UI (мөн `scripts/seed-staff.ts`) дээр дараалсан `1, 2, 3` ID-г солих
-- [ ] **4.3** DB `CHECK` constraint, `DATE` төрөл (`preferred_date`), `INDEX`-үүд, `reviewed_by`, `deleted_at` (Soft Delete) нэмэх
-- [ ] **4.4** `lib/db.ts` дээрх `ssl: { rejectUnauthorized: false }` тохиргоог орчноос хамааруулан засах
+- [x] **4.1** Албан ёсны SQL migration систем (`migrations/` + runner) тохируулж runtime `ensureSchema()`-г устгах
+- [x] **4.2** `nanoid` суулгаж `users`, `applications`, `tour_requests` дээр `public_id` нэмэн API, Cookie, UI (мөн `scripts/seed-staff.ts`) дээр дараалсан `1, 2, 3` ID-г солих
+- [x] **4.3** DB `CHECK` constraint, `DATE` төрөл (`preferred_date`), `INDEX`-үүд, `reviewed_by`, `deleted_at` (Soft Delete) нэмэх
+- [x] **4.4** `lib/db.ts` дээрх `ssl: { rejectUnauthorized: false }` тохиргоог орчноос хамааруулан засах
 
 ## Багц 5: Session-ийн найдвартай байдал ба Аккаунт урсгал
 - [ ] **5.1** `sessions` хүснэгт (эсвэл `token_version`) нэмж Logout болон эрх хасах үед хуучин token хүчингүй болгох

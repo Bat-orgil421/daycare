@@ -30,7 +30,7 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [submittedApp, setSubmittedApp] = useState<{
-    id: number;
+    id: string;
     child_name: string;
     classroom: string;
     status: string;
