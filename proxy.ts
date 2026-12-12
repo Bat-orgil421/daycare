@@ -1,18 +1,99 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { COOKIE_NAME, verifySessionToken } from "@/lib/auth";
+
+const MUTATING_METHODS = new Set(["POST", "PATCH", "PUT", "DELETE"]);
+
+function hasValidOrigin(request: NextRequest): boolean {
+  const expectedHost =
+    request.headers.get("x-forwarded-host")?.split(",")[0]?.trim() ||
+    request.headers.get("host");
+  if (!expectedHost) return false;
+
+  const origin = request.headers.get("origin");
+  if (origin) {
+    try {
+      return new URL(origin).host === expectedHost;
+    } catch {
+      return false;
+    }
+  }
+
+  const referer = request.headers.get("referer");
+  if (referer) {
+    try {
+      return new URL(referer).host === expectedHost;
+    } catch {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+function applySecurityHeaders(response: NextResponse): NextResponse {
+  const isDev = process.env.NODE_ENV === "development";
+  const csp = [
+    "default-src 'self'",
+    `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self' data:",
+    "connect-src 'self'",
+    "frame-ancestors 'self'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ].join("; ");
+
+  response.headers.set("Content-Security-Policy", csp);
+  response.headers.set("X-Content-Type-Options", "nosniff");
+  response.headers.set("X-Frame-Options", "SAMEORIGIN");
+  response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  response.headers.set("X-DNS-Prefetch-Control", "on");
+
+  if (process.env.NODE_ENV === "production") {
+    response.headers.set(
+      "Strict-Transport-Security",
+      "max-age=31536000; includeSubDomains"
+    );
+  }
+
+  return response;
+}
 
 /**
  * Next.js 16 Proxy (runs on all matched pages & routes).
- * Adds security headers, request pathname context, and session presence metadata.
+ * Enforces staff route protection, CSRF origin checks, and security headers.
  */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const requestHeaders = new Headers(request.headers);
 
+  if (pathname.startsWith("/api/") && MUTATING_METHODS.has(request.method)) {
+    if (!hasValidOrigin(request)) {
+      return applySecurityHeaders(
+        NextResponse.json(
+          { error: "CSRF шалгалт амжилтгүй боллоо." },
+          { status: 403 }
+        )
+      );
+    }
+  }
+
+  if (pathname === "/staff" || pathname.startsWith("/staff/")) {
+    const token = request.cookies.get(COOKIE_NAME)?.value;
+    const session = token ? verifySessionToken(token) : null;
+    if (!session || session.role !== "staff") {
+      return applySecurityHeaders(
+        NextResponse.redirect(new URL("/sign-in", request.url))
+      );
+    }
+  }
+
+  const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-pathname", pathname);
   requestHeaders.set(
     "x-has-session",
-    request.cookies.has("ln_session") ? "1" : "0"
+    request.cookies.has(COOKIE_NAME) ? "1" : "0"
   );
 
   const response = NextResponse.next({
@@ -21,13 +102,7 @@ export function proxy(request: NextRequest) {
     },
   });
 
-  // Security & viewport-friendly headers for all pages
-  response.headers.set("X-Content-Type-Options", "nosniff");
-  response.headers.set("X-Frame-Options", "SAMEORIGIN");
-  response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
-  response.headers.set("X-DNS-Prefetch-Control", "on");
-
-  return response;
+  return applySecurityHeaders(response);
 }
 
 export const config = {

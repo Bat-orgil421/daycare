@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 interface User {
   id: number;
@@ -43,6 +44,7 @@ const STATUS_BADGES: Record<string, { label: string; style: string }> = {
 };
 
 export default function SignInPage() {
+  const router = useRouter();
   const [mode, setMode] = useState<"login" | "register">("login");
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
@@ -119,6 +121,9 @@ export default function SignInPage() {
         setError(data.error || "Алдаа гарлаа.");
       } else {
         await fetchMe();
+        if (data.user?.role === "staff") {
+          router.push("/staff/dashboard");
+        }
       }
     } catch {
       setError("Сервертэй холбогдож чадсангүй.");
@@ -160,6 +165,14 @@ export default function SignInPage() {
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2.5">
+                  {user.role === "staff" && (
+                    <Link
+                      href="/staff/dashboard"
+                      className="rounded-xl bg-white px-4 py-2 text-sm font-bold text-emerald-900 hover:bg-emerald-50"
+                    >
+                      Багшийн самбар
+                    </Link>
+                  )}
                   <Link
                     href="/register"
                     className="rounded-xl bg-amber-300 px-4 py-2 text-sm font-bold text-stone-900 hover:bg-amber-200"

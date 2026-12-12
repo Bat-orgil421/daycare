@@ -8,7 +8,6 @@ const NAV_LINKS = [
   { href: '/about', label: 'Бидний тухай' },
   { href: '/routine', label: 'Өдрийн дэглэм' },
   { href: '/faq', label: 'Түгээмэл асуулт' },
-  { href: '/staff/dashboard', label: 'Багшийн самбар' },
 ];
 
 export function SiteHeader() {

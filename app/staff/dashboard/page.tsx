@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 interface Application {
   id: number;
@@ -49,6 +50,7 @@ const STATUS_MAP: Record<string, { label: string; badge: string }> = {
 };
 
 export default function StaffDashboardPage() {
+  const router = useRouter();
   const [tab, setTab] = useState<"applications" | "tours">("applications");
   const [applications, setApplications] = useState<Application[]>([]);
   const [tours, setTours] = useState<TourRequest[]>([]);
@@ -62,9 +64,22 @@ export default function StaffDashboardPage() {
       fetch("/api/applications"),
       fetch("/api/tours"),
     ]);
+    if (
+      appRes.status === 401 ||
+      appRes.status === 403 ||
+      tourRes.status === 401 ||
+      tourRes.status === 403
+    ) {
+      return {
+        unauthorized: true,
+        applications: [] as Application[],
+        tours: [] as TourRequest[],
+      };
+    }
     const appData = await appRes.json();
     const tourData = await tourRes.json();
     return {
+      unauthorized: false,
       applications: (appData.applications || []) as Application[],
       tours: (tourData.tours || []) as TourRequest[],
     };
@@ -74,6 +89,10 @@ export default function StaffDashboardPage() {
     setLoading(true);
     try {
       const data = await fetchStaffData();
+      if (data.unauthorized) {
+        router.replace("/sign-in");
+        return;
+      }
       setApplications(data.applications);
       setTours(data.tours);
     } catch (e) {
@@ -88,6 +107,10 @@ export default function StaffDashboardPage() {
     fetchStaffData()
       .then((data) => {
         if (!active) return;
+        if (data.unauthorized) {
+          router.replace("/sign-in");
+          return;
+        }
         setApplications(data.applications);
         setTours(data.tours);
       })
@@ -100,7 +123,7 @@ export default function StaffDashboardPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [router]);
 
   async function updateStatus(id: number, status: string) {
     setUpdatingId(id);
@@ -110,6 +133,10 @@ export default function StaffDashboardPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status }),
       });
+      if (res.status === 401 || res.status === 403) {
+        router.replace("/sign-in");
+        return;
+      }
       if (res.ok) {
         setApplications((prev) =>
           prev.map((a) => (a.id === id ? { ...a, status } : a))
@@ -126,6 +153,10 @@ export default function StaffDashboardPage() {
       const res = await fetch(`/api/applications/${id}`, {
         method: "DELETE",
       });
+      if (res.status === 401 || res.status === 403) {
+        router.replace("/sign-in");
+        return;
+      }
       if (res.ok) {
         setApplications((prev) => prev.filter((a) => a.id !== id));
       }

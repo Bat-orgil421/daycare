@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import { cookies } from "next/headers";
+import { NextResponse } from "next/server";
 
 export interface SessionUser {
   id: number;
@@ -9,7 +10,7 @@ export interface SessionUser {
   role: "parent" | "staff";
 }
 
-const COOKIE_NAME = "ln_session";
+export const COOKIE_NAME = "ln_session";
 
 function getSecret(): string {
   const secret = process.env.AUTH_SECRET?.trim();
@@ -98,4 +99,37 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
   const token = cookieStore.get(COOKIE_NAME)?.value;
   if (!token) return null;
   return verifySessionToken(token);
+}
+
+export async function requireUser(): Promise<
+  { user: SessionUser; error: null } | { user: null; error: NextResponse }
+> {
+  const user = await getCurrentUser();
+  if (!user) {
+    return {
+      user: null,
+      error: NextResponse.json(
+        { error: "Нэвтрэх шаардлагатай." },
+        { status: 401 }
+      ),
+    };
+  }
+  return { user, error: null };
+}
+
+export async function requireStaff(): Promise<
+  { user: SessionUser; error: null } | { user: null; error: NextResponse }
+> {
+  const auth = await requireUser();
+  if (auth.error) return auth;
+  if (auth.user.role !== "staff") {
+    return {
+      user: null,
+      error: NextResponse.json(
+        { error: "Зөвхөн багш, удирдлага хандах эрхтэй." },
+        { status: 403 }
+      ),
+    };
+  }
+  return auth;
 }
