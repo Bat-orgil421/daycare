@@ -13,9 +13,9 @@ export async function GET() {
       `SELECT id, parent_name, email, phone, child_name, child_age, classroom,
               schedule_type, allergies, authorized_pickup, notes, status, created_at
        FROM applications
-       WHERE user_id = $1 OR LOWER(email) = $2
+       WHERE user_id = $1
        ORDER BY created_at DESC`,
-      [user.id, user.email.toLowerCase()]
+      [user.id]
     );
 
     return NextResponse.json({

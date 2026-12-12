@@ -57,11 +57,6 @@ export function SiteFooter() {
                 Эцэг эхийн портал
               </Link>
             </li>
-            <li>
-              <Link href="/staff/dashboard" className="text-stone-400 transition-colors hover:text-amber-200">
-                Багш, удирдлагын самбар
-              </Link>
-            </li>
             <li className="pt-2 text-stone-400">hello@littlenest.mn</li>
             <li className="text-stone-400">+976 7700 2026</li>
             <li className="text-xs text-stone-500">Хан-Уул дүүрэг, 15-р хороо, Улаанбаатар</li>

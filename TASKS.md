@@ -12,11 +12,11 @@
 - [x] **1.4** `package.json` (`--webpack`) болон `next.config.ts` (`turbopack`, `cacheComponents`) зөрчлийг цэгцэлж `npm run build` амжилттай болгох
 
 ## Багц 2: Аюулгүй байдал — Authentication, Authorization & Bypass хаах
-- [ ] **2.1** `lib/auth.ts`-д `requireUser()`, `requireStaff()` helper бичиж, `GET/PATCH/DELETE /api/applications*` болон `GET /api/tours`-ийг хамгаалах
-- [ ] **2.2** `proxy.ts` болон `app/staff/layout.tsx` дээр `/staff/*` хуудсыг `role === 'staff'` шалгалтаар хаах
-- [ ] **2.3** `SiteHeader.tsx`, `SiteFooter.tsx`-ээс нийтийн `"Багшийн самбар"` холбоосыг авах; `sign-in/page.tsx` дээр `staff` redirect, `dashboard` дээр `401/403` handling нэмэх
-- [ ] **2.4** `POST /api/applications` болон `GET /api/auth/me` дээрх аккаунт холбох IDOR цоорхойг хаах
-- [ ] **2.5** `proxy.ts` дээр `CSP`, `HSTS` header болон mutating API-д CSRF `Origin` шалгалт нэмэх
+- [x] **2.1** `lib/auth.ts`-д `requireUser()`, `requireStaff()` helper бичиж, `GET/PATCH/DELETE /api/applications*` болон `GET /api/tours`-ийг хамгаалах
+- [x] **2.2** `proxy.ts` болон `app/staff/layout.tsx` дээр `/staff/*` хуудсыг `role === 'staff'` шалгалтаар хаах
+- [x] **2.3** `SiteHeader.tsx`, `SiteFooter.tsx`-ээс нийтийн `"Багшийн самбар"` холбоосыг авах; `sign-in/page.tsx` дээр `staff` redirect, `dashboard` дээр `401/403` handling нэмэх
+- [x] **2.4** `POST /api/applications` болон `GET /api/auth/me` дээрх аккаунт холбох IDOR цоорхойг хаах
+- [x] **2.5** `proxy.ts` дээр `CSP`, `HSTS` header болон mutating API-д CSRF `Origin` шалгалт нэмэх
 
 ## Багц 3: Rate Limiting, Input Validation ба DoS Хамгаалалт
 - [ ] **3.1** Vercel Serverless орчинд нийцсэн `lib/rate-limit.ts` (PostgreSQL-backed distributed rate limiter) үүсгэж `/api/auth/login`, `/api/auth/register`, `/api/applications`, `/api/tours` дээр холбох

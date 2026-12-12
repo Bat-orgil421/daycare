@@ -1,8 +1,12 @@
 import { NextResponse } from "next/server";
 import { query } from "@/lib/db";
+import { requireStaff } from "@/lib/auth";
 
 export async function GET() {
   try {
+    const auth = await requireStaff();
+    if (auth.error) return auth.error;
+
     const res = await query(
       `SELECT id, parent_name, phone, preferred_date, child_age, status, created_at
        FROM tour_requests

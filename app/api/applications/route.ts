@@ -1,10 +1,18 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { query } from "@/lib/db";
-import { getCurrentUser, setSessionCookie, type SessionUser } from "@/lib/auth";
+import {
+  getCurrentUser,
+  requireStaff,
+  setSessionCookie,
+  type SessionUser,
+} from "@/lib/auth";
 
 export async function GET(request: Request) {
   try {
+    const auth = await requireStaff();
+    if (auth.error) return auth.error;
+
     const { searchParams } = new URL(request.url);
     const status = searchParams.get("status");
 
@@ -63,38 +71,44 @@ export async function POST(request: Request) {
     const currentUser = await getCurrentUser();
     let userId: number | null = currentUser?.id ?? null;
 
-    // If user is not logged in and provided a password, create/sign-in their parent account
+    // If user is not logged in and provided a password, create their parent account only for new emails
     if (!userId && password.length >= 6) {
       const existing = await query<{ id: number }>(
-        `SELECT id FROM users WHERE email = $1 LIMIT 1`,
+        `SELECT id FROM users WHERE LOWER(email) = $1 LIMIT 1`,
         [email]
       );
-      if ((existing.rowCount ?? 0) === 0) {
-        const hash = await bcrypt.hash(password, 10);
-        const createdUser = await query<{
-          id: number;
-          full_name: string;
-          email: string;
-          phone: string;
-        }>(
-          `INSERT INTO users (full_name, email, phone, password_hash, role)
-           VALUES ($1, $2, $3, $4, 'parent')
-           RETURNING id, full_name, email, phone`,
-          [parentName, email, phone, hash]
+      if ((existing.rowCount ?? 0) > 0) {
+        return NextResponse.json(
+          {
+            error:
+              "Энэ и-мэйл хаяг аль хэдийн бүртгэлтэй байна. Нэвтэрсний дараа өргөдөл илгээнэ үү.",
+          },
+          { status: 409 }
         );
-        const u = createdUser.rows[0];
-        userId = u.id;
-        const sessionUser: SessionUser = {
-          id: u.id,
-          fullName: u.full_name,
-          email: u.email,
-          phone: u.phone,
-          role: "parent",
-        };
-        await setSessionCookie(sessionUser);
-      } else {
-        userId = existing.rows[0].id;
       }
+
+      const hash = await bcrypt.hash(password, 10);
+      const createdUser = await query<{
+        id: number;
+        full_name: string;
+        email: string;
+        phone: string;
+      }>(
+        `INSERT INTO users (full_name, email, phone, password_hash, role)
+         VALUES ($1, $2, $3, $4, 'parent')
+         RETURNING id, full_name, email, phone`,
+        [parentName, email, phone, hash]
+      );
+      const u = createdUser.rows[0];
+      userId = u.id;
+      const sessionUser: SessionUser = {
+        id: u.id,
+        fullName: u.full_name,
+        email: u.email,
+        phone: u.phone,
+        role: "parent",
+      };
+      await setSessionCookie(sessionUser);
     }
 
     const inserted = await query(
