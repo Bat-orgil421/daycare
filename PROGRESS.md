@@ -26,6 +26,10 @@
 
 ## 3. Ажлын Түүх (Activity Log)
 
+### [2026-12-12] — Загварчлалын Заавар Нэмэлт (Architect)
+- **Хийсэн зүйл:**
+  - [.agents/agents/coder.md](.agents/agents/coder.md) файлд UI хуудас/компонент дээр **зөвхөн Tailwind CSS**, харин и-мэйлийн HTML загвар (`lib/mailer.ts`) гэх мэт зайлшгүй CSS шаардлагатай газарт л inline CSS ашиглах тусгай заавар нэмэв.
+
 ### [2026-12-12] — Даалгавар 4.4: PostgreSQL SSL Орчны Тохиргоо (Coder)
 - **Хийсэн зүйл:**
   - [lib/db.ts](lib/db.ts) дээрх хатуу бичигдсэн `ssl: { rejectUnauthorized: false }` тохиргоог устгаж, `DATABASE_SSL` (`disable`/`false`/`require`/`verify-full`), `DATABASE_CA_CERT`, `localhost` болон `NODE_ENV`-ээс хамааруулан тохируулдаг `getSslConfig()` функц бичив.
