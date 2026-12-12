@@ -10,11 +10,13 @@ export async function GET() {
     }
 
     const apps = await query(
-      `SELECT id, parent_name, email, phone, child_name, child_age, classroom,
-              schedule_type, allergies, authorized_pickup, notes, status, created_at
-       FROM applications
-       WHERE user_id = $1
-       ORDER BY created_at DESC`,
+      `SELECT a.public_id AS id, a.parent_name, a.email, a.phone, a.child_name,
+              a.child_age, a.classroom, a.schedule_type, a.allergies,
+              a.authorized_pickup, a.notes, a.status, a.created_at
+       FROM applications a
+       INNER JOIN users u ON u.id = a.user_id
+       WHERE u.public_id = $1 AND a.deleted_at IS NULL
+       ORDER BY a.created_at DESC`,
       [user.id]
     );
 

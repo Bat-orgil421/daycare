@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
 export interface SessionUser {
-  id: number;
+  id: string;
   fullName: string;
   email: string;
   phone: string;
@@ -61,7 +61,12 @@ export function verifySessionToken(token: string): SessionUser | null {
       Buffer.from(payload, "base64url").toString("utf8")
     );
 
-    if (!decoded.exp || decoded.exp < Date.now()) {
+    if (
+      !decoded.exp ||
+      decoded.exp < Date.now() ||
+      typeof decoded.id !== "string" ||
+      decoded.id.length === 0
+    ) {
       return null;
     }
 

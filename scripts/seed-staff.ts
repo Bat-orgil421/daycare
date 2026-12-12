@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import bcrypt from "bcryptjs";
-import { ensureSchema, pool } from "../lib/db";
+import { nanoid } from "nanoid";
+import { pool } from "../lib/db";
 
 function loadEnvIfExists() {
   const envPath = path.resolve(process.cwd(), ".env");
@@ -30,18 +31,17 @@ async function main() {
     );
   }
 
-  await ensureSchema();
-
+  const publicId = nanoid(12);
   const passwordHash = await bcrypt.hash(password, 10);
   await pool.query(
-    `INSERT INTO users (full_name, email, phone, password_hash, role)
-     VALUES ($1, $2, $3, $4, 'staff')
+    `INSERT INTO users (public_id, full_name, email, phone, password_hash, role)
+     VALUES ($1, $2, $3, $4, $5, 'staff')
      ON CONFLICT (email) DO UPDATE
      SET full_name = EXCLUDED.full_name,
          phone = EXCLUDED.phone,
          password_hash = EXCLUDED.password_hash,
          role = 'staff'`,
-    [fullName, email, phone, passwordHash]
+    [publicId, fullName, email, phone, passwordHash]
   );
 
   console.log(`Staff хэрэглэгч амжилттай үүслээ/шинэчлэгдлээ: ${email}`);

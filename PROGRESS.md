@@ -13,18 +13,98 @@
 - **[Тодруулга / Дараа хэрэгтэй зүйлс]**
   - Хэрэв `4 / 5 / 7 = 16` хуваарилалтыг өөрчлөх (жишээ нь `3 / 5 / 8` эсвэл `3 / 6 / 7`) эсвэл лимит дүүрсэн үед хатуу хориглохын оронд автоматаар `waitlist` болгох бол **Багц 6 (`6.3`)** эхлэхээс өмнө мэдэгдэнэ үү.
   - **Багц 5 (`5.2`)** дээр Gmail App Password (`EMAIL_USER`, `EMAIL_PASS`) env тохиргоо хэрэгтэй болно.
-- **[Одоогийн байдал]** **Багц 2 (`2.1`–`2.5`) бүрэн дууслаа (`9 / 21 даалгавар`)**. `npm run lint` **0 алдаатай**, `npx tsc --noEmit` нь зөвхөн `lib/mailer.ts`-ийн `nodemailer` (**5.2** хүртэл түр орхисон)-ээс бусад бүх хэсэгт **амжилттай** байна. Дараагийн алхам: **Багц 3 (`3.1`)** — PostgreSQL-backed distributed rate limiter.
+- **[Одоогийн байдал]** **Багц 4 (`4.1`–`4.4`) бүрэн дууслаа (`15 / 21 даалгавар`)**. `npx tsc --noEmit` болон `npm run lint` хоёулаа **0 алдаатай амжилттай** байна. Дараагийн алхам: **Багц 5 (`5.1`)** — Stateful Session (`sessions` / `token_version`).
 
 ---
 
 ## 2. Одоогийн Төлөв (Current Status)
-- **Одоогийн үе шат:** **Багц 2 дууссан** -> **Багц 3 (Даалгавар 3.1)** эхлэхэд бэлэн.
-- **Дууссан даалгавар:** `9 / 21`
-- **Сүүлийн шалгалт:** `eslint` (Pass — 0 errors), `tsc` (1 error: `lib/mailer.ts` `nodemailer` — 5.2 хүртэл орхисон).
+- **Одоогийн үе шат:** **Багц 4 дууссан** -> **Багц 5 (Даалгавар 5.1)** эхлэхэд бэлэн.
+- **Дууссан даалгавар:** `15 / 21`
+- **Сүүлийн шалгалт:** `eslint` (Pass — 0 errors), `tsc` (Pass — 0 errors).
 
 ---
 
 ## 3. Ажлын Түүх (Activity Log)
+
+### [2026-12-12] — Даалгавар 4.4: PostgreSQL SSL Орчны Тохиргоо (Coder)
+- **Хийсэн зүйл:**
+  - [lib/db.ts](lib/db.ts) дээрх хатуу бичигдсэн `ssl: { rejectUnauthorized: false }` тохиргоог устгаж, `DATABASE_SSL` (`disable`/`false`/`require`/`verify-full`), `DATABASE_CA_CERT`, `localhost` болон `NODE_ENV`-ээс хамааруулан тохируулдаг `getSslConfig()` функц бичив.
+  - [.env.example](.env.example) дээр `DATABASE_SSL`, `DATABASE_CA_CERT` тайлбарыг нэмэв.
+- **Шалгалтын үр дүн:**
+  - `npx tsc --noEmit`: **Амжилттай (0 алдаа)**.
+  - `npm run lint`: **Амжилттай (0 алдаа, 0 анхааруулга)**.
+- **Хэрэглэгчид мэдэгдэх зүйл:**
+  - **Багц 4 (`4.1`–`4.4`) бүрэн дууслаа.** Локал `npm run build` шалгаад `git commit` хийнэ үү. Дараагийн алхам: **Багц 5 (`5.1`)**.
+
+### [2026-12-12] — Даалгавар 4.3: DB Constraints, `DATE`, Indexes, `reviewed_by` ба Soft Delete (Coder)
+- **Хийсэн зүйл:**
+  - [migrations/003_constraints_indexes_soft_delete.sql](migrations/003_constraints_indexes_soft_delete.sql) үүсгэж (`UTF-8` BOM-гүй): `users.role`, `applications.status`, `tour_requests.status` дээр `CHECK` constraint, `tour_requests.preferred_date` баганыг `DATE` төрөл, `reviewed_by` ба `deleted_at` (Soft Delete) баганууд, мөн `idx_applications_*` болон partial `not_deleted` индексүүдийг нэмэв.
+  - [lib/validation.ts](lib/validation.ts) дээр `preferredDate`-ийг `YYYY-MM-DD` форматаар шалгадаг болгов.
+  - [app/api/applications/route.ts](app/api/applications/route.ts), [app/api/applications/[id]/route.ts](app/api/applications/[id]/route.ts), [app/api/tours/route.ts](app/api/tours/route.ts), [app/api/auth/me/route.ts](app/api/auth/me/route.ts), [app/api/auth/register/route.ts](app/api/auth/register/route.ts) дээр `deleted_at IS NULL` шүүлт, `reviewed_by` тэмдэглэгээ, Soft Delete (`UPDATE ... SET deleted_at = NOW()`) болон `preferred_date::text` буцаадаг болгов.
+- **Шалгалтын үр дүн:**
+  - `npx tsc --noEmit`: **Амжилттай (0 алдаа)**.
+  - `npm run lint`: **Амжилттай (0 алдаа, 0 анхааруулга)**.
+- **Хэрэглэгчид мэдэгдэх зүйл:**
+  - Шинэ migration-ийг баазад оруулахын тулд `npm run migrate` ажиллуулна уу. Дараагийн алхам: **4.4** (`lib/db.ts` SSL тохиргоо).
+
+### [2026-12-12] — Даалгавар 4.2 (`public_id`) QA Хяналт (QA Engineer)
+- **Автомат шалгалт:**
+  - `npx tsc --noEmit`: Зөвхөн `lib/mailer.ts(1,24)` (`nodemailer` — **5.2** хүртэл орхисон); бусад бүх файл **0 алдаатай**.
+  - `npm run lint`: **Амжилттай (0 алдаа, 0 анхааруулга)**.
+  - `npm run build`: `node build-css.js` амжилттай (`app/globals.css` 71921 bytes); `next build --webpack` нь sandbox дотор `EPERM: operation not permitted, mkdir '...\daycare\.next\server\app\api\auth'` алдаа өгөв.
+- **Кодын ба Аюулгүй байдлын шалгалт:**
+  - `app/api/**/*.ts` дотор `RETURNING *` болон `SELECT id,` үлдээгүй — бүх гадаад API, `ln_session` cookie (`SessionUser.id: string`), UI нь зөвхөн `public_id` (`nanoid(12)`) ашиглаж байна.
+  - `migrations/002_public_id.sql` BOM цэвэрлэгдэж, хэрэглэгчийн локал орчинд `npm run migrate` амжилттай суусан (`Migration амжилттай: 002_public_id.sql`).
+- **Хэрэглэгчид мэдэгдэх зүйлс:**
+  - `npm run migrate` үед гарсан `SECURITY WARNING: The SSL modes 'prefer', 'require'...` анхааруулга нь `pg` сангийн SSL горимын анхааруулга бөгөөд **4.4** дээр `lib/db.ts` SSL тохиргоог засах үед анхаарч цэгцэлнэ.
+  - Локал орчинд `npm run build` ажиллуулж баталгаажуулна уу. Дараагийн үлдсэн даалгавар: **4.3** ба **4.4**.
+
+### [2026-12-12] — Даалгавар 4.2: `nanoid` `public_id` Нэвтрүүлэх (Coder)
+- **Хийсэн зүйл:**
+  - [migrations/002_public_id.sql](migrations/002_public_id.sql) үүсгэж `users`, `applications`, `tour_requests` хүснэгтүүдэд `public_id` (`NOT NULL`, `UNIQUE INDEX`) нэмэв.
+  - [lib/auth.ts](lib/auth.ts) (`SessionUser.id: string`, cookie verify), [lib/validation.ts](lib/validation.ts) (`publicIdSchema`), [scripts/seed-staff.ts](scripts/seed-staff.ts) (`nanoid(12)`) шинэчлэв.
+  - Бүх API route-ууд ([app/api/auth/login/route.ts](app/api/auth/login/route.ts), [app/api/auth/register/route.ts](app/api/auth/register/route.ts), [app/api/auth/me/route.ts](app/api/auth/me/route.ts), [app/api/applications/route.ts](app/api/applications/route.ts), [app/api/applications/[id]/route.ts](app/api/applications/[id]/route.ts), [app/api/tours/route.ts](app/api/tours/route.ts)) болон UI хуудсууд ([app/register/page.tsx](app/register/page.tsx), [app/sign-in/page.tsx](app/sign-in/page.tsx), [app/staff/dashboard/page.tsx](app/staff/dashboard/page.tsx)) дээр гадаад `id`-г `public_id` болгов.
+- **Шалгалтын үр дүн:**
+  - `npm run lint`: **Амжилттай (0 алдаа, 0 анхааруулга)**.
+  - `npx tsc --noEmit`: Зөвхөн `lib/mailer.ts(1,24)` (`nodemailer` — **5.2** хүртэл орхисон); бусад бүх файл **0 алдаатай**.
+- **Хэрэглэгчид мэдэгдэх зүйл:**
+  - Шинэ migration-ийг баазад суулгахын тулд `npm run migrate` ажиллуулна уу. Мөн өмнөх тоон ID-тай session cookie-г дахин нэвтэрч шинэчлэнэ үү.
+
+### [2026-12-12] — Багц 3 (3.1–3.2) ба Даалгавар 4.1 QA Хяналт (QA Engineer)
+- **Автомат шалгалт:**
+  - `npx tsc --noEmit`: Зөвхөн `lib/mailer.ts(1,24)` (`nodemailer` — **5.2** хүртэл орхисон); бусад бүх файл **0 алдаатай**.
+  - `npm run lint`: **Амжилттай (0 алдаа, 0 анхааруулга)**.
+  - `npm run build`: `node build-css.js` амжилттай (`app/globals.css` 71921 bytes); `next build --webpack` нь **2.6s-д амжилттай compile хийгдсэн** бөгөөд зөвхөн `lib/mailer.ts(1,24)` (`nodemailer`) дээр type check зогссон.
+- **Кодын ба Аюулгүй байдлын шалгалт:**
+  - **3.1 (`lib/rate-limit.ts`):** Atomic PostgreSQL `INSERT ... ON CONFLICT DO UPDATE` ашигласан тул Vercel Serverless орчинд race condition-гүй зөв ажиллана. `login` (10/мин), `register` (5/мин), `applications` (5/мин), `tours` (5/мин) бүгд хамгаалагдсан, `429` + `Retry-After` буцаана.
+  - **3.2 (`lib/validation.ts`):** `parseJsonBody()` нь буруу JSON болон массив/null ирэхэд `400` буцаана. `zod` схемүүд нь `^[0-9]{8}$` утас, `6..72` нууц үг, `maxLength`, `CLASSROOM_OPTIONS`/`SCHEDULE_OPTIONS`/`APPLICATION_STATUS_OPTIONS` enum-ийг зөв шалгаж байна.
+  - **4.1 (`migrations/001_initial_schema.sql`, `scripts/migrate.ts`, `lib/db.ts`):** Runtime `ensureSchema()` бүрэн устгагдсан, `schema_migrations` хүснэгт болон `BEGIN`/`COMMIT`/`ROLLBACK` transaction-тай migration runner цэвэр бичигдсэн.
+- **Илэрсэн анхааруулга ба Хэрэглэгчид мэдэгдэх зүйлс:**
+  - **[Анхаарах — `package.json`]** `zod` сан одоогоор `node_modules`-д дам суусан тул `tsc`/`build` давж байгаа ч [package.json](package.json)-ийн `dependencies` дотор бичигдээгүй байна. Локал орчинд `npm install zod` заавал ажиллуулж албан ёсоор нэмнэ үү.
+  - **[Анхаарах — CLI скрипт]** [scripts/migrate.ts](scripts/migrate.ts) болон [scripts/seed-staff.ts](scripts/seed-staff.ts) дотор `../lib/db` гэж `.ts` өргөтгөлгүй import хийсэн байгаа тул локал Node орчинд `npm run migrate` ажиллаж байгаа эсэхийг шалгана уу (хэрэв `ERR_MODULE_NOT_FOUND` гарвал `.ts` өргөтгөл эсвэл `tsx` ашиглах шаардлагатай болно).
+  - **[Дараагийн ажил]** Багц 4-ийн `4.2` (`nanoid` `public_id`), `4.3` (`CHECK`/`DATE`/`INDEX`/Soft Delete), `4.4` (`lib/db.ts` SSL тохиргоо) даалгаврууд үлдсэн байна.
+
+### [2026-12-12] — Даалгавар 4.1: SQL Migration Систем ба Runtime `ensureSchema()` Устгах (Coder)
+- **Хийсэн зүйл:**
+  - [migrations/001_initial_schema.sql](migrations/001_initial_schema.sql) үүсгэж `users`, `applications`, `tour_requests`, `rate_limits` хүснэгтүүдийг албан ёсны SQL migration болгов.
+  - [scripts/migrate.ts](scripts/migrate.ts) CLI migration runner (`schema_migrations` хяналтын хүснэгттэй, transaction-тай) болон [package.json](package.json)-д `npm run migrate` команд нэмэв.
+  - [lib/db.ts](lib/db.ts)-ээс runtime `initSchema()` / `ensureSchema()`-г устгаж, [scripts/seed-staff.ts](scripts/seed-staff.ts)-ээс `ensureSchema()` дуудлагыг салгав.
+- **Шалгалтын үр дүн:**
+  - `npm run lint`: **Амжилттай (0 алдаа, 0 анхааруулга)**.
+  - `npx tsc --noEmit`: Зөвхөн `lib/mailer.ts(1,24)` (`nodemailer` — **5.2** хүртэл орхисон); бусад бүх файл **0 алдаатай**.
+- **Хэрэглэгчид мэдэгдэх зүйл:**
+  - Шинэ өгөгдлийн сан дээр ажиллуулахдаа эхлээд `npm run migrate` ажиллуулж хүснэгтүүдийг үүсгэнэ үү (оролт гаргалтын дараа `git commit` хийхэд бэлэн). Дараагийн алхам: **4.2** (`nanoid` `public_id`).
+
+### [2026-12-12] — Багц 3 (3.1–3.2): Rate Limiting ба Input Validation (Coder)
+- **Хийсэн зүйл:**
+  - **3.1:** [lib/db.ts](lib/db.ts)-д `rate_limits` хүснэгт болон индекс нэмж, [lib/rate-limit.ts](lib/rate-limit.ts) (PostgreSQL-backed distributed rate limiter: `getClientIp`, `checkRateLimit`, `rateLimitResponse`) үүсгэв. Үүнийг `/api/auth/login` (10/мин), `/api/auth/register` (5/мин), `/api/applications` (5/мин), `/api/tours` (5/мин) дээр холбов.
+  - **3.2:** [lib/validation.ts](lib/validation.ts) үүсгэж `parseJsonBody` (буруу JSON үед `400`), `zod` схемүүд (`emailSchema`, Монгол 8 оронтой утас `^[0-9]{8}$`, нууц үг `6..72`, талбарын `maxLength`, `CLASSROOM_OPTIONS`/`SCHEDULE_OPTIONS` enum) бичээд [app/api/auth/login/route.ts](app/api/auth/login/route.ts), [app/api/auth/register/route.ts](app/api/auth/register/route.ts), [app/api/applications/route.ts](app/api/applications/route.ts), [app/api/applications/[id]/route.ts](app/api/applications/[id]/route.ts), [app/api/tours/route.ts](app/api/tours/route.ts) дээр холбов.
+- **Шалгалтын үр дүн:**
+  - `npm run lint`: **Амжилттай (0 алдаа, 0 анхааруулга)**.
+  - `npx tsc --noEmit`: Зөвхөн `lib/mailer.ts(1,24)` (`nodemailer` — **5.2** хүртэл орхисон); бусад бүх файл **0 алдаатай**.
+  - `npm install zod`: Sandbox орчинд интернет холболт хаалттай тул `ENOTFOUND registry.npmjs.org` алдаа гарсан (`node_modules`-д дам суусан `zod`-оор `tsc` давсан ч `package.json`-д шууд хамаарал болгож нэмэх шаардлагатай).
+- **Хэрэглэгчид мэдэгдэх зүйл:**
+  - Локал терминал дээрээ `npm install zod` ажиллуулж `package.json`-д албан ёсоор нэмнэ үү. Дараа нь `git commit` хийгээд **Багц 4 (`4.1`)** рүү орж болно.
 
 ### [2026-12-12] — Багц 2 (2.1–2.5) QA Хяналт ба Баталгаажуулалт (QA Engineer)
 - **Автомат шалгалт:**
