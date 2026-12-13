@@ -37,3 +37,22 @@
 - [x] **6.2** Багшийн самбар дээр `app.notes` харуулах, устгах баталгаажуулах цонх, алдааны toast, `PATCH/DELETE /api/tours/[id]` нэмэх
 - [x] **6.3** Өргөдөл `"approved"` болгоход нийт (16) болон ангийн лимит (Бага: 4, Дунд: 5, Том: 7) шалгах логик, багшийн самбар дээр дүүргэлтийн явц харуулах UI нэмэх
 - [x] **6.4** Стандарт Tailwind v4 build руу шилжих (`build-css.js` хасах), Auth/Rate-limit/CRUD автомат тест бичих, `README.md`-ийг шинэчлэх
+
+---
+
+## Багц 7: Production Бэлэн байдал, SEO, Хууль эрх зүй ба Аудит (Coder хийх)
+- [x] **7.1** Бүх нийтийн хуудсууд (`/`, `/about`, `/routine`, `/faq`, `/register`, `/sign-in`) дээр тусдаа SEO `metadata` (`title`, `description`) нэмж, `app/sitemap.ts` (`/sitemap.xml`) ба `app/robots.ts` (`/robots.txt`) үүсгэх
+- [x] **7.2** Монгол хэл дээрх Нууцлалын бодлого (`app/privacy/page.tsx`) болон Үйлчилгээний нөхцөл (`app/terms/page.tsx`) хуудас үүсгэж, `SiteFooter.tsx` дээр холбоос нэмэх
+- [x] **7.3** Google Analytics 4 (`NEXT_PUBLIC_GA_ID` env-ээр идэвхждэг) болон энгийн Cookie/Нууцлалын мэдэгдэл нэмж, `.env.example`-ийг шинэчлэх
+- [x] **7.4** Бүх дотоод route/линк (`404` шалгалт), гадаад линк (`target="_blank" rel="noopener noreferrer"`), гар утасны responsive харагдацыг код дээр аудит хийж засах + Багшийн самбарын гарын авлага (`README.md` эсвэл `docs/STAFF_HANDOFF.md`) нэмэх
+- [x] **7.5** `package.json`-д fallback `"build:webpack": "next build --webpack"` скрипт нэмэх (`"build": "next build"` хэвээр үлдээх) болон `app/about/page.tsx` дээрх хуучин `12` тоог бодит багтаамжийн лимит (`16` / `4–7`) болгож шинэчлэх
+
+---
+
+## Хэрэглэгчийн Өөрийн Хийх Хэсэг (Launch & Ops — Хүний оролцоо шаардлагатай)
+> Эдгээр нь гадны үйлчилгээ, домэйн, төлбөр, бодит орчин шаарддаг тул **та өөрөө** гүйцэтгэнэ:
+- [ ] **U.1 Домэйн ба Hosting:** Домэйн худалдаж авах (`.mn` / `.com`), Vercel дээр deploy хийх, HTTPS/SSL цоож шалгах, Production Env (`DATABASE_URL`, `AUTH_SECRET`, `EMAIL_USER`, `EMAIL_PASS`, `APP_URL`, `NEXT_PUBLIC_GA_ID`) оруулах
+- [ ] **U.2 Домэйн И-мэйл:** `hello@littlenest.mn` зэрэг домэйн и-мэйл нээж, Gmail App Password / SMTP тохиргоог баталгаажуулах
+- [ ] **U.3 Өгөгдлийн сан ба Эрх:** Production бааз дээр `npm run migrate`, `npm run seed:staff` ажиллуулж багшийн аккаунт үүсгэх, DB авто-backup тохируулах
+- [ ] **U.4 Гар утас, Зураг ба Lighthouse:** Хэрэв цэцэрлэгийн бодит фото зураг нэмэх бол WebP/AVIF болгож шахах; Live сайтыг гар утас болон Chrome DevTools Lighthouse (Mobile) дээр шалгах; бүх форм/имэйлийг 1 удаа бодитоор тестлэх
+- [ ] **U.5 Analytics ба Мониторинг (Launch өдөр):** Google Analytics (GA4) ID холбох, Google Search Console-д `/sitemap.xml` submit хийх, Uptime/Error monitoring (UptimeRobot / Sentry) асаах

@@ -1,6 +1,15 @@
-﻿import Link from 'next/link';
+﻿import type { Metadata } from 'next';
+import Link from 'next/link';
 import { BookTourButton } from '@/components/public/BookTourModal';
 import { InteractiveRhythm } from '@/components/public/InteractiveRhythm';
+
+export const metadata: Metadata = {
+  title: {
+    absolute: 'Бяцхан Үүр — Гэр Бүлийн Цэцэрлэг | Little Nest Childcare',
+  },
+  description:
+    '1.5–5 насны хүүхдүүдэд зориулсан бага бүлэг (нийт 16 хүүхэд), тогтсон дулаан дэглэм, өдрийн шинэ хоолтой гэр бүлийн хэв маягийн цэцэрлэг.',
+};
 
 const HIGHLIGHTS = [
   { label: 'Хүлээн авах нас', value: '1.5 – 5 нас', color: 'text-emerald-800' },

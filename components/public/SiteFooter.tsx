@@ -64,8 +64,26 @@ export function SiteFooter() {
         </div>
       </div>
 
-      <div className="border-t border-stone-800 py-4 text-center text-xs text-stone-500">
-        &copy; 2026 Бяцхан Үүр Гэр Бүлийн Цэцэрлэг. Бүх эрх хуулиар хамгаалагдсан.
+      <div className="border-t border-stone-800 py-5">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 text-xs text-stone-500 sm:flex-row sm:px-6">
+          <p>
+            &copy; 2026 Бяцхан Үүр Гэр Бүлийн Цэцэрлэг. Бүх эрх хуулиар хамгаалагдсан.
+          </p>
+          <div className="flex items-center gap-5">
+            <Link
+              href="/privacy"
+              className="text-stone-400 transition-colors hover:text-amber-200"
+            >
+              Нууцлалын бодлого
+            </Link>
+            <Link
+              href="/terms"
+              className="text-stone-400 transition-colors hover:text-amber-200"
+            >
+              Үйлчилгээний нөхцөл
+            </Link>
+          </div>
+        </div>
       </div>
     </footer>
   );

@@ -1,4 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Өдрийн дэглэм ба Хоолны цэс",
+  description:
+    "08:00–18:00 цагийн хоорондох хүүхдийн насны онцлогт тохирсон өдрийн тогтсон дэглэм, тоглоом, амралт болон эрүүл хоолны цэс.",
+};
 
 const TIMELINE = [
   {

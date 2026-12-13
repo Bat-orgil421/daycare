@@ -13,18 +13,75 @@
 - **[Тодруулга / Дараа хэрэгтэй зүйлс]**
   - Хэрэв `4 / 5 / 7 = 16` хуваарилалтыг өөрчлөх (жишээ нь `3 / 5 / 8` эсвэл `3 / 6 / 7`) эсвэл лимит дүүрсэн үед хатуу хориглохын оронд автоматаар `waitlist` болгох бол **Багц 6 (`6.3`)** эхлэхээс өмнө мэдэгдэнэ үү.
   - **Багц 5 (`5.2`)** дээр Gmail App Password (`EMAIL_USER`, `EMAIL_PASS`) env тохиргоо хэрэгтэй болно.
-- **[Одоогийн байдал]** **Төслийн бүх 6 багц (`21 / 21 даалгавар`) бүрэн дууслаа.** `npx tsc --noEmit`, `npm run lint` болон `npm test` (`11 pass, 0 fail, 1 skipped`) амжилттай давсан. Локал орчинд `npm install; npm run build` ажиллуулж баталгаажуулна уу.
+- **[Одоогийн байдал]** **Багц 1–7 (`26 / 26` кодчилох даалгавар) бүрэн дууслаа.** Одоо [TASKS.md](TASKS.md#L52-L58) дээрх **Хэрэглэгчийн өөрийн хийх хэсэг (`U.1`–`U.5`)** үлдсэн.
 
 ---
 
 ## 2. Одоогийн Төлөв (Current Status)
-- **Одоогийн үе шат:** **Бүх багц (1–6) бүрэн дууссан.**
-- **Дууссан даалгавар:** `21 / 21`
+- **Одоогийн үе шат:** **Бүх кодчилох багц (1–7) бүрэн дууссан.**
+- **Дууссан даалгавар:** `26 / 26` (Кодчилох хэсэг бүрэн; Хэрэглэгчийн launch алхмууд `U.1`–`U.5` хүлээгдэж байна)
 - **Сүүлийн шалгалт:** `tsc` (Pass — 0 errors), `eslint` (Pass — 0 errors, 0 warnings), `npm test` (11 pass, 0 fail, 1 skipped).
 
 ---
 
 ## 3. Ажлын Түүх (Activity Log)
+
+### [2026-12-13] — Даалгавар 7.5: Fallback Webpack Build Скрипт ба `about/page.tsx` Тоон Нийцэл (Coder)
+- **Хийсэн зүйл:**
+  - [package.json](package.json)-д `"build:webpack": "next build --webpack"` туслах скрипт нэмэв (`"build": "next build"` хэвээр үлдээв).
+  - [app/about/page.tsx](app/about/page.tsx#L12) дээрх `STATS`-ийн хуучин `"12 — Ангийн дээд хүүхдийн тоо"` текстийг `"4–7 — Ангийн хүүхдийн тоо (Нийт 16)"` болгож бодит багтаамжийн лимиттэй нийцүүлэв.
+- **Шалгалтын үр дүн:**
+  - `npx tsc --noEmit`: **Амжилттай (0 алдаа)**.
+  - `npm run lint`: **Амжилттай (0 алдаа, 0 анхааруулга)**.
+  - `npm test`: **11 амжилттай, 0 алдаатай, 1 алгассан** (`TEST_BASE_URL` тохируулагдаагүй тул live HTTP check алгасагдсан).
+- **Хэрэглэгчид мэдэгдэх зүйл:**
+  - Локал терминал дээрээ `npm run build` ажиллуулж баталгаажуулаад `git commit` хийнэ үү. Дараа нь [TASKS.md](TASKS.md#L52-L58) дээрх `U.1`–`U.5` launch алхмуудыг гүйцэтгэнэ үү.
+
+### [2026-12-13] — Build Алдааны Шалтгаан ба Даалгавар 7.5 Төлөвлөлт (Planner)
+- **Шалгасан зүйл:**
+  - Sandbox дээр `npm run build` (Turbopack) нь `@tailwindcss/postcss`-д worker process үүсгэх үед `TurbopackInternalError` өгч байгаа бол `npx next build --webpack` нь CSS-ийг алдаагүй даваад `.next\server\app\api\auth` үүсгэхэд sandbox-ийн `EPERM` эрхийн хязгаарлалтаас зогсов. Тэгэхээр энэ нь кодын алдаа биш, харин sandbox орчны хязгаарлалт болохыг баталгаажуулав.
+- **Төлөвлөсөн өөрчлөлт (`TASKS.md` -> `7.5`):**
+  - `package.json`-д fallback `"build:webpack": "next build --webpack"` скрипт нэмэх (үндсэн `"build": "next build"` хэвээр үлдэнэ).
+  - QA шалгалтаар илэрсэн [app/about/page.tsx](app/about/page.tsx#L5) дээрх хуучин `"12 — Ангийн дээд хүүхдийн тоо"` тоог бодит лимиттэй (`16` / `4–7`) нийцүүлэн шинэчлэх.
+
+### [2026-12-13] — Багц 7 QA Хяналт ба Бүрэн Шалгалт (QA Engineer)
+- **Шалгалтын үр дүн:**
+  - `npx tsc --noEmit`: **Амжилттай (0 алдаа)**.
+  - `npm run lint`: **Амжилттай (0 алдаа, 0 анхааруулга)**.
+  - `npm test`: **11 амжилттай, 0 алдаатай, 1 алгассан** (`TEST_BASE_URL` тохируулагдаагүй тул live HTTP check алгасагдсан).
+  - `npm run build`: `@tailwindcss/postcss` `node_modules`-д суусан хэдий ч sandbox орчны child process spawn хязгаарлалтаас шалтгаалан `[project]/app/globals.css` дээр `TurbopackInternalError` (`creating new process - node process exited before we could connect to it with exit code: 0`) өгөв.
+- **Код ба Аюулгүй байдлын аудит (Багц 7):**
+  - [lib/site.ts](lib/site.ts), [app/sitemap.ts](app/sitemap.ts), [app/robots.ts](app/robots.ts): Canonical URL болон `robots.txt` дээр `/staff`, `/api`, `/verify-email`, `/reset-password` хамгаалагдсан байна.
+  - [components/public/GoogleAnalytics.tsx](components/public/GoogleAnalytics.tsx) ба [proxy.ts](proxy.ts): `GA_ID` regex (`^G-[A-Z0-9]+$`) ба `JSON.stringify` ашигласан тул XSS эрсдэлгүй; CSP нь `NEXT_PUBLIC_GA_ID` байгаа үед л GA домэйнүүдийг нээж байна.
+  - [components/public/CookieNotice.tsx](components/public/CookieNotice.tsx): `useSyncExternalStore` ашигласан тул hydration mismatch болон React 19 lint алдаагүй.
+  - [app/privacy/page.tsx](app/privacy/page.tsx), [app/terms/page.tsx](app/terms/page.tsx), [components/public/SiteFooter.tsx](components/public/SiteFooter.tsx), [docs/STAFF_HANDOFF.md](docs/STAFF_HANDOFF.md): Агуулга болон холбоосууд бүрэн зөв.
+- **Илэрсэн жижиг зөрүү ба Хэрэглэгчид мэдэгдэх зүйлс:**
+  - **[Жижиг контент зөрүү]** [app/about/page.tsx](app/about/page.tsx#L5) дээр `STATS` дотор `"12 — Ангийн дээд хүүхдийн тоо"` гэсэн хуучин тоо үлдсэн байна (`PRD.md` ба бодит лимит: Нийт `16`, ангид `4–7`).
+  - **[Локал баталгаажуулалт]** Sandbox хязгаарлалтын улмаас `npm run build`-ийг локал терминал дээрээ заавал ажиллуулж баталгаажуулсны дараа `git commit` хийнэ үү.
+
+### [2026-12-13] — Даалгавар 7.2–7.4: Хууль эрх зүй, GA4, Cookie Мэдэгдэл, Линк Аудит ба Багшийн Гарын Авлага (Coder)
+- **Хийсэн зүйл:**
+  - **7.2:** [app/privacy/page.tsx](app/privacy/page.tsx) (Нууцлалын бодлого) болон [app/terms/page.tsx](app/terms/page.tsx) (Үйлчилгээний нөхцөл) хуудсыг үүсгэж, [components/public/SiteFooter.tsx](components/public/SiteFooter.tsx) болон [app/sitemap.ts](app/sitemap.ts)-д холбов.
+  - **7.3:** [components/public/GoogleAnalytics.tsx](components/public/GoogleAnalytics.tsx) (`NEXT_PUBLIC_GA_ID` байгаа үед идэвхждэг, `^G-[A-Z0-9]+$` шалгалттай), [components/public/CookieNotice.tsx](components/public/CookieNotice.tsx) (`useSyncExternalStore` ашигласан hydration-safe мэдэгдэл) бичиж [app/layout.tsx](app/layout.tsx), [components/public/PublicLayout.tsx](components/public/PublicLayout.tsx)-д холбов. [proxy.ts](proxy.ts) дээрх CSP-г `NEXT_PUBLIC_GA_ID` байгаа үед Google Analytics-тэй нийцүүлэн шинэчилж, [.env.example](.env.example)-д `NEXT_PUBLIC_GA_ID` нэмэв.
+  - **7.4:** Бүх дотоод `href`/`router.push`-ийг шалгахад 404 гарах эвдэрсэн линк болон гадаад линк илэрсэнгүй; `overflow-x-hidden` ба карт бүтэц хэвийн байгааг баталгаажуулав. Багшийн самбарын гарын авлага [docs/STAFF_HANDOFF.md](docs/STAFF_HANDOFF.md) үүсгэв.
+- **Шалгалтын үр дүн:**
+  - `npx tsc --noEmit`: **Амжилттай (0 алдаа)**.
+  - `npm run lint`: **Амжилттай (0 алдаа, 0 анхааруулга)**.
+  - `npm test`: **11 амжилттай, 0 алдаатай, 1 алгассан** (`TEST_BASE_URL` тохируулагдаагүй тул live HTTP check алгасагдсан).
+- **Хэрэглэгчид мэдэгдэх зүйл:**
+  - Кодын бүх ажил дууссан тул `npm install; npm run build` ажиллуулж баталгаажуулаад, [TASKS.md](TASKS.md#L51-L57) дээрх `U.1`–`U.5` (домэйн, Vercel deploy, SMTP, Lighthouse/mobile шалгалт, GA4/Search Console) алхмуудыг гүйцэтгэнэ үү.
+
+### [2026-12-13] — Даалгавар 7.1: Хуудас бүрийн SEO Metadata, `sitemap.xml` ба `robots.txt` (Coder)
+- **Хийсэн зүйл:**
+  - [lib/site.ts](lib/site.ts) (`getSiteUrl()`) үүсгэж, `APP_URL` / `VERCEL_PROJECT_PRODUCTION_URL`-ээс canonical URL авдаг болгов.
+  - [app/layout.tsx](app/layout.tsx) дээр `metadataBase`, `title.template` болон OpenGraph суурь metadata нэмэв.
+  - [app/page.tsx](app/page.tsx), [app/about/page.tsx](app/about/page.tsx), [app/routine/page.tsx](app/routine/page.tsx) болон `'use client'` хуудсуудад зориулан [app/faq/layout.tsx](app/faq/layout.tsx), [app/register/layout.tsx](app/register/layout.tsx), [app/sign-in/layout.tsx](app/sign-in/layout.tsx) тусдаа SEO `title`, `description` нэмэв.
+  - [app/sitemap.ts](app/sitemap.ts) (`/sitemap.xml`) ба [app/robots.ts](app/robots.ts) (`/robots.txt` — `/staff`, `/api`, `/verify-email`, `/reset-password`-ийг хаасан) үүсгэв.
+- **Шалгалтын үр дүн:**
+  - `npx tsc --noEmit`: **Амжилттай (0 алдаа)**.
+  - `npm run lint`: **Амжилттай (0 алдаа, 0 анхааруулга)**.
+- **Хэрэглэгчид мэдэгдэх зүйл:**
+  - Production дээр `APP_URL` (жишээ нь `https://littlenest.mn`) орчны хувьсагчийг тохируулснаар `sitemap.xml` болон `robots.txt` зөв домэйнтэй гарна. Дараагийн алхам: **7.2** (`/privacy` ба `/terms`).
 
 ### [2026-12-12] — UX, Тоон Нийцэл ба Dashboard Статистик Засвар (Coder)
 - **Хийсэн зүйл:**

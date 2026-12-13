@@ -1,8 +1,15 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { BookTourButton } from "@/components/public/BookTourModal";
 
+export const metadata: Metadata = {
+  title: "Бидний тухай",
+  description:
+    "Бяцхан Үүр гэр бүлийн цэцэрлэгийн сургалтын философи, мэргэжлийн багш хамт олон, аюулгүй орчин болон хоол тэжээлийн бодлого.",
+};
+
 const STATS = [
-  { number: "12", label: "Ангийн дээд хүүхдийн тоо", accent: "text-amber-300" },
+  { number: "4–7", label: "Ангийн хүүхдийн тоо (Нийт 16)", accent: "text-amber-300" },
   { number: "1:4", label: "Багш хүүхдийн харьцаа", accent: "text-emerald-300" },
   { number: "3x", label: "Өдөр бүр шинэ халуун хоол", accent: "text-rose-300" },
   { number: "2019", label: "Оноос хойш үйл ажиллагаа", accent: "text-sky-300" },

@@ -33,13 +33,18 @@ function hasValidOrigin(request: NextRequest): boolean {
 
 function applySecurityHeaders(response: NextResponse): NextResponse {
   const isDev = process.env.NODE_ENV === "development";
+  const hasGa = Boolean(process.env.NEXT_PUBLIC_GA_ID?.trim());
+  const gaScript = hasGa ? " https://www.googletagmanager.com" : "";
+  const gaConnect = hasGa
+    ? " https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com"
+    : "";
   const csp = [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+    `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}${gaScript}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob:",
+    `img-src 'self' data: blob:${hasGa ? " https://www.google-analytics.com https://www.googletagmanager.com" : ""}`,
     "font-src 'self' data:",
-    "connect-src 'self'",
+    `connect-src 'self'${gaConnect}`,
     "frame-ancestors 'self'",
     "base-uri 'self'",
     "form-action 'self'",
