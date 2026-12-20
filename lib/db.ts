@@ -46,25 +46,43 @@ function getSslConfig(connectionString: string): PoolConfig["ssl"] {
     : { rejectUnauthorized: false };
 }
 
-const connectionString = getConnectionString();
+let poolInstance: Pool | undefined = globalForPg.pgPool;
 
-export const pool =
-  globalForPg.pgPool ??
-  new Pool({
+function createPool(): Pool {
+  const connectionString = getConnectionString();
+  return new Pool({
     connectionString,
     ssl: getSslConfig(connectionString),
     max: 10,
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 10000,
   });
-
-if (process.env.NODE_ENV !== "production") {
-  globalForPg.pgPool = pool;
 }
+
+/**
+ * Lazily initializes and returns the shared PostgreSQL connection pool.
+ */
+export function getPool(): Pool {
+  if (!poolInstance) {
+    poolInstance = createPool();
+    if (process.env.NODE_ENV !== "production") {
+      globalForPg.pgPool = poolInstance;
+    }
+  }
+  return poolInstance;
+}
+
+export const pool: Pool = new Proxy({} as Pool, {
+  get(_target, prop) {
+    const instance = getPool();
+    const value = Reflect.get(instance, prop, instance);
+    return typeof value === "function" ? value.bind(instance) : value;
+  },
+});
 
 export async function query<T extends QueryResultRow = QueryResultRow>(
   text: string,
   params?: unknown[]
 ): Promise<QueryResult<T>> {
-  return pool.query<T>(text, params);
+  return getPool().query<T>(text, params);
 }

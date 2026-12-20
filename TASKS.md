@@ -56,3 +56,4 @@
 - [ ] **U.3 Өгөгдлийн сан ба Эрх:** Production бааз дээр `npm run migrate`, `npm run seed:staff` ажиллуулж багшийн аккаунт үүсгэх, DB авто-backup тохируулах
 - [ ] **U.4 Гар утас, Зураг ба Lighthouse:** Хэрэв цэцэрлэгийн бодит фото зураг нэмэх бол WebP/AVIF болгож шахах; Live сайтыг гар утас болон Chrome DevTools Lighthouse (Mobile) дээр шалгах; бүх форм/имэйлийг 1 удаа бодитоор тестлэх
 - [ ] **U.5 Analytics ба Мониторинг (Launch өдөр):** Google Analytics (GA4) ID холбох, Google Search Console-д `/sitemap.xml` submit хийх, Uptime/Error monitoring (UptimeRobot / Sentry) асаах
+AUTH_SECRET=sg2C5wYWs2GJ9ZDaHLB212mAF0AztMRD5se1FOetXXs=
